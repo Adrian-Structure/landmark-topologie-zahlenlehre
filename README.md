@@ -197,6 +197,25 @@ zum Boden; erst nach 4π wieder zum Himmel. Cockpit = Halbwinkel, Schatten = Dre
 
 Kein `sorry`; Axiome propext, Classical.choice, Quot.sound.
 
+## Rekonstruktionsvermutung 01–04 (`rekonstruktionsvermutung/`)
+
+Robertos Skill-Reihe vom 09.–11.10.2026: eine Dimension anschauen, um die nächste abzuleiten,
+dann den Schatten auf real, i, j werfen. 04 ist der Einstieg (Landkarte, alle Zahlen, Regeln),
+01 die Methode, 02 die Vereinigung (Lampe = Beobachter, ω₃ = Abstand), 03 die 133, Karte =
+Schatten mit Lampe auf der Ecke, Hausdorff, .off-Dateien. Alle Skripte laufen mit Python 3
+(Standardbibliothek; `treppe_aus_nullstellen.py` braucht mpmath). `landkarte.py` prüft Robertos
+lokale Fundorte (NAS, iCloud) und meldet sie anderswo als FEHLT. Die Gosset-VEF-Dateien von
+Scott Vorthmann liegen nicht bei (fremde Lizenz), siehe `assets/gosset/QUELLE.txt`.
+Teil 05 ist nicht auffindbar.
+
+## Weitere Dateien
+
+- `interaktiv/TwinClock_2310.html` — die Zwillingsuhr P₅ = 2310 (React aus unpkg, im Browser öffnen).
+  Geprüft in `lean/TwinClock.lean`.
+- `daten/PM_Operatoren_STATUS_2026-09-10.tsv` — Principia Mathematica Band 1, Operatoren mit
+  Nummer, Seite, Formel (LaTeX) und Status; ✱90/✱91 in `lean/PM9091.lean`. Die Bilder (`bild_svg`)
+  liegen nicht bei.
+
 ## Python (`python/`)
 
 | Skript | Inhalt |

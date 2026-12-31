@@ -1,0 +1,5 @@
+Quelle: https://vorth.github.io/vzome-sharing/2005/09/18/gossets-polytopes.html (Scott Vorthmann, 18.09.2005), geholt 09.10.2026
+
+Die drei VEF-Dateien (2_21_centered.vef, 3_21_centered.vef, 4_21.vef) stammen von Scott Vorthmann
+und liegen hier NICHT bei, weil sie nicht unter unserer Lizenz stehen. Von der Quelle oben laden
+und drehen:  python3 scripts/gosset_drehen.py 2_21_centered.vef --adrian --out ordner

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwinClock 2310 — Adrian Structure Framework</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #07070c; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+// ═══════════════════════════════════════════════════════════════════
+//  ADRIAN STRUCTURE FRAMEWORK — TwinClock 2310
+//  X = 2 × 3 × 5 × 7 × 11 = 2310   (Primorial P₅)
+//  Faltachse = Position 1155 = 180°
+//  Beweis: Winkel(p) + Winkel(2310−p) = 360° immer
+//
+//  Strukturelle Beobachtung gegenüber P₄ = 210:
+//    P₄=210:  15 Twins, 2 Self-Mirrors (101↔109, 103↔107)
+//    P₅=2310: 70 Twins, 0 Self-Mirrors — Lücke um Faltachse 1155
+//
+//  Erfinder: Roberto Ernesto Adrian
+//  Zeitstempel: 24.05.2026 — Eigenentwicklung § 4 ArbnErfG
+//  Für Silke.
+// ═══════════════════════════════════════════════════════════════════
+
+const X = 2310;
+const PRIME_FACTORS = [2, 3, 5, 7, 11];
+
+const TWINS = [
+  [3, 5], [5, 7], [11, 13], [17, 19], [29, 31], [41, 43],
+  [59, 61], [71, 73], [101, 103], [107, 109], [137, 139], [149, 151],
+  [179, 181], [191, 193], [197, 199], [227, 229], [239, 241], [269, 271],
+  [281, 283], [311, 313], [347, 349], [419, 421], [431, 433], [461, 463],
+  [521, 523], [569, 571], [599, 601], [617, 619], [641, 643], [659, 661],
+  [809, 811], [821, 823], [827, 829], [857, 859], [881, 883], [1019, 1021],
+  [1031, 1033], [1049, 1051], [1061, 1063], [1091, 1093], [1151, 1153], [1229, 1231],
+  [1277, 1279], [1289, 1291], [1301, 1303], [1319, 1321], [1427, 1429], [1451, 1453],
+  [1481, 1483], [1487, 1489], [1607, 1609], [1619, 1621], [1667, 1669], [1697, 1699],
+  [1721, 1723], [1787, 1789], [1871, 1873], [1877, 1879], [1931, 1933], [1949, 1951],
+  [1997, 1999], [2027, 2029], [2081, 2083], [2087, 2089], [2111, 2113], [2129, 2131],
+  [2141, 2143], [2237, 2239], [2267, 2269], [2309, 2311],
+];
+
+// Spiegel: TWINS[MIRROR[i]] ist Spiegelpaar von TWINS[i], oder -1 wenn Spiegel kein Twin
+const MIRROR = [
+  -1,-1,-1,-1,-1,68,-1,67,-1,-1,-1,-1,
+  65,-1,64,62,-1,-1,61,60,-1,-1,57,-1,
+  55,-1,-1,-1,52,-1,-1,49,48,47,46,43,
+  42,-1,-1,-1,-1,-1,36,35,-1,-1,34,33,
+  32,31,-1,-1,28,-1,-1,24,-1,22,-1,-1,
+  19,18,15,-1,14,12,-1,7,5,-1
+];
+
+function toAngle(pos) {
+  const p = ((pos % X) + X) % X;
+  return (p / X) * 2 * Math.PI - Math.PI / 2;
+}
+
+function pt(cx, cy, r, a) {
+  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+}
+
+function isCoprime(n) {
+  return PRIME_FACTORS.every(p => n % p !== 0);
+}
+
+function Btn({ label, active, onClick }) {
+  return (
+    <button onClick={onClick} style={{
+      padding: "5px 14px",
+      background: active ? "rgba(100,149,237,0.2)" : "transparent",
+      border: `1px solid ${active ? "#6495ed" : "#334155"}`,
+      borderRadius: 4,
+      color: active ? "#93c5fd" : "#475569",
+      fontSize: 10,
+      cursor: "pointer",
+      letterSpacing: 1,
+      transition: "all 0.2s",
+      fontFamily: "'Courier New', monospace",
+    }}>{label}</button>
+  );
+}
+
+function TwinClock() {
+  const [hovered, setHovered] = useState(null);
+  const [showAxis,    setShowAxis]    = useState(true);
+  const [showMirrors, setShowMirrors] = useState(false);
+  const [showCoprime, setShowCoprime] = useState(false);
+  const [showAngles,  setShowAngles]  = useState(false);
+  const [showFormula, setShowFormula] = useState(false);
+  const [showGap,     setShowGap]     = useState(false);
+
+  const CX = 350, CY = 380, R = 260;
+
+  // Vorberechnete Koprime-Positionen (φ(2310) = 480)
+  const coprimes = useMemo(() => {
+    const out = [];
+    for (let n = 1; n < X; n++) if (isCoprime(n)) out.push(n);
+    return out;
+  }, []);
+
+  const mirroredCount = MIRROR.filter(m => m >= 0).length;
+  const unmirroredCount = MIRROR.filter(m => m < 0).length;
+
+  return (
+    <div style={{
+      background: "#07070c",
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: "'Courier New', monospace",
+      color: "#cbd5e1",
+      padding: "20px 16px",
+    }}>
+
+      {/* ─── Header ─── */}
+      <div style={{ textAlign: "center", marginBottom: 14 }}>
+        <div style={{ fontSize: 10, color: "#1e3a5f", letterSpacing: 5, marginBottom: 4 }}>
+          ADRIAN STRUCTURE FRAMEWORK
+        </div>
+        <div style={{ fontSize: 22, fontWeight: "bold", color: "#94a3b8", letterSpacing: 2 }}>
+          X = 2 · 3 · 5 · 7 · 11 = 2310
+        </div>
+        <div style={{ fontSize: 10, color: "#475569", marginTop: 5 }}>
+          Faltachse:&nbsp;<span style={{ color:"#6495ed" }}>1155 = 180°</span>
+          &nbsp;·&nbsp;70 Zwillingspaare
+          &nbsp;·&nbsp;φ(2310) = 480 koprime Positionen
+        </div>
+      </div>
+
+      {/* ─── Toggles ─── */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap", justifyContent: "center", maxWidth: 700 }}>
+        <Btn label="Faltachse" active={showAxis}    onClick={() => setShowAxis(!showAxis)} />
+        <Btn label="Spiegel"   active={showMirrors} onClick={() => setShowMirrors(!showMirrors)} />
+        <Btn label="Koprime"   active={showCoprime} onClick={() => setShowCoprime(!showCoprime)} />
+        <Btn label="Winkel"    active={showAngles}  onClick={() => setShowAngles(!showAngles)} />
+        <Btn label="Beweis"    active={showFormula} onClick={() => setShowFormula(!showFormula)} />
+        <Btn label="Lücke"     active={showGap}     onClick={() => setShowGap(!showGap)} />
+      </div>
+
+      {/* ─── Proof box ─── */}
+      {showFormula && (
+        <div style={{
+          border: "1px solid #1e3a5f",
+          borderRadius: 6,
+          padding: "10px 20px",
+          marginBottom: 14,
+          maxWidth: 560,
+          textAlign: "center",
+          background: "rgba(30,58,95,0.15)",
+        }}>
+          <div style={{ color: "#6495ed", fontSize: 12, marginBottom: 6, letterSpacing: 1 }}>
+            BEWEIS — Faltachse bei 1155 = 2310/2
+          </div>
+          <div style={{ color: "#94a3b8", fontSize: 11, lineHeight: 1.8 }}>
+            Winkel(p) = p / 2310 × 360°<br />
+            Winkel(2310−p) = (2310−p) / 2310 × 360°<br />
+            <span style={{ color:"#6495ed" }}>
+              Winkel(p) + Winkel(2310−p) = 2310/2310 × 360° = <b>360°</b>
+            </span><br />
+            <span style={{ color:"#475569", fontSize: 10 }}>
+              gilt für jedes p ∈ ℤ — kein Primzahltest nötig
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Gap box ─── */}
+      {showGap && (
+        <div style={{
+          border: "1px solid #6b1e3a",
+          borderRadius: 6,
+          padding: "10px 20px",
+          marginBottom: 14,
+          maxWidth: 600,
+          textAlign: "center",
+          background: "rgba(95,30,58,0.15)",
+        }}>
+          <div style={{ color: "#ed6495", fontSize: 12, marginBottom: 6, letterSpacing: 1 }}>
+            STRUKTURELLE LÜCKE UM FALTACHSE
+          </div>
+          <div style={{ color: "#c4a5b8", fontSize: 11, lineHeight: 1.7 }}>
+            Letzter Twin vor 1155: <b style={{ color:"#ed6495" }}>(1151, 1153)</b><br />
+            Erster Twin nach 1155: <b style={{ color:"#ed6495" }}>(1229, 1231)</b><br />
+            <span style={{ color:"#ed6495" }}>Lücke: 76 Einheiten um die Symmetrieachse</span><br />
+            <span style={{ color:"#94a3b8", fontSize: 10 }}>
+              Konsequenz: 0 Self-Mirrors in P₅ (vs. 2 in P₄=210)
+            </span>
+          </div>
+          <div style={{ marginTop: 8, fontSize: 10, color:"#94a3b8" }}>
+            {mirroredCount} von 70 Twins haben Twin-Mirror &nbsp;·&nbsp;
+            <span style={{ color:"#475569" }}>{unmirroredCount} sind ohne Partner</span>
+          </div>
+        </div>
+      )}
+
+      {/* ─── SVG ─── */}
+      <svg width="700" height="780" viewBox="0 0 700 780"
+        style={{ maxWidth: "95vw", maxHeight: "92vw" }}>
+
+        {/* Outer circle */}
+        <circle cx={CX} cy={CY} r={R} fill="none" stroke="#1e293b" strokeWidth={1.5} />
+
+        {/* ── Coprime positions (φ=480) ── */}
+        {showCoprime && coprimes.map(n => {
+          const a = toAngle(n);
+          const p = pt(CX, CY, R + 8, a);
+          return (
+            <circle key={`cp-${n}`} cx={p.x} cy={p.y} r={0.8}
+              fill="rgba(148,163,184,0.4)" />
+          );
+        })}
+
+        {/* ── Fold axis ── */}
+        {showAxis && (
+          <g>
+            <line
+              x1={CX} y1={CY - R - 22}
+              x2={CX} y2={CY + R + 22}
+              stroke="#2d4a6a" strokeWidth={1.2} strokeDasharray="6,4"
+            />
+            <text x={CX + 7} y={CY - R - 26} fill="#3b5268" fontSize={9} fontFamily="Courier New">
+              0 / 2310 = 0°
+            </text>
+            <text x={CX + 7} y={CY + R + 35} fill="#3b5268" fontSize={9} fontFamily="Courier New">
+              1155 = 180° (Faltachse)
+            </text>
+            <line x1={CX-6} y1={CY - R} x2={CX+6} y2={CY - R} stroke="#2d4a6a" strokeWidth={1.5} />
+            <line x1={CX-6} y1={CY + R} x2={CX+6} y2={CY + R} stroke="#2d4a6a" strokeWidth={1.5} />
+          </g>
+        )}
+
+        {/* ── Gap region highlight ── */}
+        {showGap && (() => {
+          const a1 = toAngle(1153);
+          const a2 = toAngle(1229);
+          const p1 = pt(CX, CY, R, a1);
+          const p2 = pt(CX, CY, R, a2);
+          return (
+            <path
+              d={`M ${CX} ${CY} L ${p1.x} ${p1.y} A ${R} ${R} 0 0 1 ${p2.x} ${p2.y} Z`}
+              fill="rgba(237,100,149,0.06)"
+              stroke="rgba(237,100,149,0.3)"
+              strokeWidth={0.8}
+              strokeDasharray="4,3"
+            />
+          );
+        })()}
+
+        {/* ── Degree labels ── */}
+        {showAngles && [0,45,90,135,180,225,270,315].map(deg => {
+          const rad = (deg - 90) * Math.PI / 180;
+          const p = pt(CX, CY, R + 38, rad);
+          const pos = Math.round(deg / 360 * 2310);
+          return (
+            <g key={deg}>
+              <text x={p.x} y={p.y + 4} textAnchor="middle"
+                fill="#1e3a5f" fontSize={9} fontFamily="Courier New">
+                {deg}°
+              </text>
+              <text x={p.x} y={p.y + 16} textAnchor="middle"
+                fill="#162032" fontSize={8} fontFamily="Courier New">
+                p={pos}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* ── Mirror connections ── */}
+        {showMirrors && TWINS.map((pair, i) => {
+          const j = MIRROR[i];
+          if (j < 0 || i > j) return null;
+          const [p1, q1] = pair;
+          const [p2, q2] = TWINS[j];
+          const a1 = (toAngle(p1) + toAngle(q1)) / 2;
+          const a2 = (toAngle(p2) + toAngle(q2)) / 2;
+          const m1 = pt(CX, CY, R * 0.85, a1);
+          const m2 = pt(CX, CY, R * 0.85, a2);
+          return (
+            <path key={`m-${i}`}
+              d={`M ${m1.x} ${m1.y} Q ${CX} ${CY} ${m2.x} ${m2.y}`}
+              fill="none"
+              stroke="rgba(100,149,237,0.18)"
+              strokeWidth={0.8}
+              strokeDasharray="2,3"
+            />
+          );
+        })}
+
+        {/* ── Twin prime pairs ── */}
+        {TWINS.map(([p, q], i) => {
+          const realQ = ((q % X) + X) % X || X;
+          const aP = toAngle(p);
+          const aQ = toAngle(realQ);
+          const ptPx = pt(CX, CY, R, aP);
+          const ptQx = pt(CX, CY, R, aQ);
+          const hue = (i / 70) * 320 + 180;
+          const isHov = hovered === i;
+          const isMirHov = hovered !== null && MIRROR[hovered] === i && hovered !== i;
+          const lit = isHov || isMirHov;
+          const hasMirror = MIRROR[i] >= 0;
+          const dotR = lit ? 5.5 : (hasMirror ? 2.8 : 2.0);
+
+          return (
+            <g key={i} style={{ cursor: "pointer" }}
+              onMouseEnter={() => setHovered(i)}
+              onMouseLeave={() => setHovered(null)}>
+
+              {/* Glow for hovered */}
+              {lit && (
+                <>
+                  <circle cx={ptPx.x} cy={ptPx.y} r={9}
+                    fill="none" stroke={`hsla(${hue},80%,60%,0.3)`} strokeWidth={3} />
+                  <circle cx={ptQx.x} cy={ptQx.y} r={9}
+                    fill="none" stroke={`hsla(${hue},80%,60%,0.3)`} strokeWidth={3} />
+                </>
+              )}
+
+              {/* Connecting line between p and q (twin spacing) */}
+              <line x1={ptPx.x} y1={ptPx.y} x2={ptQx.x} y2={ptQx.y}
+                stroke={lit ? `hsla(${hue},70%,55%,0.6)` : "rgba(100,149,237,0.15)"}
+                strokeWidth={lit ? 1.4 : 0.6} />
+
+              {/* Points */}
+              <circle cx={ptPx.x} cy={ptPx.y} r={dotR}
+                fill={lit ? `hsl(${hue},75%,60%)` :
+                       hasMirror ? "rgba(100,149,237,0.55)" : "rgba(120,120,140,0.35)"} />
+              <circle cx={ptQx.x} cy={ptQx.y} r={dotR}
+                fill={lit ? `hsl(${hue},75%,60%)` :
+                       hasMirror ? "rgba(100,149,237,0.55)" : "rgba(120,120,140,0.35)"} />
+            </g>
+          );
+        })}
+
+        {/* ── Hover info ── */}
+        {hovered !== null && (() => {
+          const [p, q] = TWINS[hovered];
+          const j = MIRROR[hovered];
+          const mirrorTxt = j >= 0
+            ? `Spiegel: (${TWINS[j][0]}, ${TWINS[j][1]})`
+            : "kein Twin-Mirror";
+          return (
+            <g>
+              <rect x={CX - 130} y={CY - 30} width={260} height={60}
+                fill="rgba(7,7,12,0.95)" stroke="#1e3a5f" strokeWidth={1} rx={4} />
+              <text x={CX} y={CY - 12} textAnchor="middle"
+                fill="#93c5fd" fontSize={13} fontFamily="Courier New" fontWeight="bold">
+                ({p}, {q})
+              </text>
+              <text x={CX} y={CY + 6} textAnchor="middle"
+                fill="#94a3b8" fontSize={10} fontFamily="Courier New">
+                {mirrorTxt}
+              </text>
+              <text x={CX} y={CY + 22} textAnchor="middle"
+                fill="#475569" fontSize={9} fontFamily="Courier New">
+                p + q = {p + q} &nbsp;·&nbsp; X − q = {X - q}
+              </text>
+            </g>
+          );
+        })()}
+
+      </svg>
+
+      {/* ─── Footer ─── */}
+      <div style={{ marginTop: 16, fontSize: 9, color: "#1e3a5f",
+                    letterSpacing: 2, textAlign: "center", maxWidth: 600 }}>
+        EIGENENTWICKLUNG § 4 ArbnErfG &nbsp;·&nbsp; 24.05.2026 &nbsp;·&nbsp;
+        ROBERTO ERNESTO ADRIAN &nbsp;·&nbsp; FÜR SILKE
+      </div>
+      <div style={{ marginTop: 6, fontSize: 9, color: "#334155", textAlign: "center" }}>
+        Hover über ein Paar zeigt Spiegel · Hellblau = mit Twin-Mirror · Grau = ohne
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<TwinClock />);
+</script>
+</body>
+</html>
