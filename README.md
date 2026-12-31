@@ -215,6 +215,10 @@ Teil 05 ist nicht auffindbar.
 
 ## Weitere Dateien
 
+- `interaktiv/Dn_Viewer.html` — die Dₙ-Familie D₃–D₈ im Browser: Drehung in n Dimensionen, drei
+  Lampen R, I, J mit 4D→3D-Schatten, Spektrum per Jacobi-Verfahren. Im Headless-Browser geprüft:
+  Ecken, Kanten, Dreiecke, Spektrum und Ramanujan-Urteil stimmen für alle sechs n mit
+  `lean/RamanujanD5.lean` und `python/spektrum_dn.py` überein; keine Skriptfehler.
 - `interaktiv/TwinClock_2310.html` — die Zwillingsuhr P₅ = 2310 (React aus unpkg, im Browser öffnen).
   Geprüft in `lean/TwinClock.lean`.
 - `daten/PM_Operatoren_STATUS_2026-09-10.tsv` — Principia Mathematica Band 1, Operatoren mit

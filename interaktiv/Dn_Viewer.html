@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Adrian-Struktur Dₙ-Viewer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: Instrumententafel — Projektionsfeld links, Steuerung rechts, Messwerte darunter. Bewusst einfarbig dunkel (Drahtgitter-Arbeitsfläche). */
+:root{
+  --ground:#080d18;
+  --panel:#101829;
+  --panel-2:#16203552;
+  --line:#22304c;
+  --ink:#e2e8f4;
+  --ink-dim:#8495b5;
+  --ink-faint:#5c6c8a;
+  --gold:#e4b23f;
+  --cyan:#5fd0d6;
+  --ok:#62d08c;
+  --bad:#e0705e;
+  color-scheme: dark;
+  --f-display:'Spectral',Georgia,'Times New Roman',serif;
+  --f-sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+}
+html,body{height:100%}
+body{
+  background:var(--ground); color:var(--ink);
+  font-family:var(--f-sans); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding-inline:16px; padding-block:28px 48px}
+
+/* Kopf */
+header{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; margin-bottom:22px}
+h1{
+  font-family:var(--f-display); font-weight:600; font-size:clamp(26px,4vw,38px);
+  margin:0; letter-spacing:-.01em; text-wrap:balance;
+}
+h1 .n{color:var(--gold)}
+.sub{color:var(--ink-dim); font-size:14px; max-width:62ch; margin:0}
+
+/* Hauptraster */
+.stage{display:grid; grid-template-columns:minmax(0,1fr) 272px; gap:16px; align-items:start}
+@media (max-width:820px){ .stage{grid-template-columns:minmax(0,1fr)} }
+
+.screen{
+  position:relative; min-width:0; background:#060a14;
+  border:1px solid var(--line); border-radius:3px; overflow:hidden;
+}
+canvas{display:block; width:100%; height:auto; touch-action:none; cursor:grab}
+canvas:active{cursor:grabbing}
+.overlay{
+  position:absolute; top:10px; left:12px; pointer-events:none;
+  font-family:var(--f-mono); font-size:11px; color:var(--ink-faint);
+  letter-spacing:.06em; text-transform:uppercase;
+}
+.overlay b{display:block; font-family:var(--f-display); font-size:17px; font-weight:500;
+  letter-spacing:0; text-transform:none; color:var(--gold); margin-bottom:2px}
+.hint{
+  position:absolute; right:12px; bottom:10px; pointer-events:none;
+  font-family:var(--f-mono); font-size:10.5px; color:var(--ink-faint); letter-spacing:.04em;
+}
+
+/* Steuerung */
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:3px; padding:14px 14px 16px}
+.panel + .panel{margin-top:12px}
+.lbl{
+  font-family:var(--f-mono); font-size:10.5px; letter-spacing:.11em; text-transform:uppercase;
+  color:var(--ink-faint); margin:0 0 7px
+}
+.seg{display:flex; gap:4px; flex-wrap:wrap}
+.seg button{
+  flex:1 1 auto; min-width:40px; background:transparent; color:var(--ink-dim);
+  border:1px solid var(--line); border-radius:2px; padding:6px 4px;
+  font-family:var(--f-mono); font-size:13px; cursor:pointer; transition:.12s
+}
+.seg button:hover{color:var(--ink); border-color:#32456b}
+.seg button[aria-pressed="true"]{background:var(--gold); border-color:var(--gold); color:#13100a; font-weight:500}
+.field{margin-top:14px}
+.field:first-child{margin-top:0}
+.row{display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+.row .val{font-family:var(--f-mono); font-size:12px; color:var(--cyan); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; accent-color:var(--gold); margin:4px 0 0}
+.checks{display:flex; flex-direction:column; gap:7px}
+label.chk{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-dim); cursor:pointer}
+label.chk input{accent-color:var(--gold); width:15px; height:15px}
+.btns{display:flex; gap:6px; margin-top:14px}
+.btns button{
+  flex:1; background:var(--panel-2); color:var(--ink); border:1px solid var(--line);
+  border-radius:2px; padding:8px 6px; font-family:var(--f-sans); font-size:13px; cursor:pointer
+}
+.btns button:hover{border-color:#32456b}
+:where(button,input,a):focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
+
+/* Messwerte */
+.metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:1px; margin-top:16px;
+  background:var(--line); border:1px solid var(--line); border-radius:3px; overflow:hidden}
+.metric{background:var(--panel); padding:11px 12px 12px}
+.metric .k{font-family:var(--f-mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint)}
+.metric .v{font-family:var(--f-mono); font-size:19px; color:var(--ink); font-variant-numeric:tabular-nums; margin-top:3px}
+.metric .v.gold{color:var(--gold)}
+
+.verdict{
+  display:flex; align-items:center; gap:10px; margin-top:12px; padding:11px 14px;
+  border:1px solid var(--line); border-left-width:3px; border-radius:3px; background:var(--panel);
+  font-size:14px; color:var(--ink-dim)
+}
+.verdict.pass{border-left-color:var(--ok)}
+.verdict.fail{border-left-color:var(--bad)}
+.verdict .tag{font-family:var(--f-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; padding:2px 7px; border-radius:2px}
+.verdict.pass .tag{background:#62d08c1f; color:var(--ok)}
+.verdict.fail .tag{background:#e0705e1f; color:var(--bad)}
+.verdict code{font-family:var(--f-mono); color:var(--ink); font-size:13px}
+
+/* Unterteil */
+.lower{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:16px}
+@media (max-width:820px){ .lower{grid-template-columns:minmax(0,1fr)} }
+h2{font-family:var(--f-display); font-weight:500; font-size:18px; margin:0 0 4px}
+.note{color:var(--ink-faint); font-size:12.5px; margin:0 0 12px}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-family:var(--f-mono); font-size:13px; font-variant-numeric:tabular-nums}
+th,td{text-align:right; padding:5px 10px 5px 0; border-bottom:1px solid var(--line); white-space:nowrap}
+th{color:var(--ink-faint); font-weight:400; font-size:10.5px; letter-spacing:.09em; text-transform:uppercase}
+td:first-child,th:first-child{text-align:left}
+tr.triv td{color:var(--gold)}
+.bar{display:inline-block; height:7px; background:var(--cyan); opacity:.55; border-radius:1px; vertical-align:middle}
+
+pre{
+  margin:0; background:#060a14; border:1px solid var(--line); border-radius:3px;
+  padding:11px 12px; font-family:var(--f-mono); font-size:11.5px; color:var(--ink-dim);
+  max-height:188px; overflow:auto; white-space:pre
+}
+footer{margin-top:26px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink-faint); font-size:12.5px; max-width:78ch}
+footer code{font-family:var(--f-mono); color:var(--ink-dim)}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Die <span class="n">D<sub>n</sub></span>-Familie</h1>
+    <p class="sub">Rektifizierte <em>n</em>-Orthoplexe, direkt aus der Regel erzeugt: Ecken sind alle Vektoren mit zwei Einträgen ±1 und sonst Nullen. Projiziert von <em>n</em>D über 4D und 3D in die Ebene.</p>
+  </header>
+
+  <div class="stage">
+    <div class="screen">
+      <canvas id="cv" width="900" height="620"></canvas>
+      <div class="overlay"><b id="ovName">D₅ — rektifiziertes 5-Orthoplex</b><span id="ovDim">5 Dimensionen · 10 Rotationsebenen</span></div>
+      <div class="hint">ziehen = drehen · Rad = zoomen</div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <p class="lbl">Dimension n</p>
+        <div class="seg" id="segN"></div>
+        <div class="field">
+          <div class="row"><span class="lbl" style="margin:0">Drehung in 4D-Ebenen</span><span class="val" id="vA">0,30</span></div>
+          <input type="range" id="spA" min="0" max="100" value="30">
+        </div>
+        <div class="field">
+          <div class="row"><span class="lbl" style="margin:0">Drehung über Achse 5+</span><span class="val" id="vB">0,18</span></div>
+          <input type="range" id="spB" min="0" max="100" value="18">
+        </div>
+        <div class="field">
+          <div class="row"><span class="lbl" style="margin:0">Projektionsabstand</span><span class="val" id="vD">3,4</span></div>
+          <input type="range" id="dist" min="22" max="90" value="34">
+        </div>
+        <div class="btns">
+          <button id="btnPause">Pause</button>
+          <button id="btnReset">Zurücksetzen</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="lbl">Darstellung</p>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="cEdges" checked> Kanten</label>
+          <label class="chk"><input type="checkbox" id="cVerts" checked> Ecken</label>
+          <label class="chk"><input type="checkbox" id="cDepth" checked> Tiefenverlauf</label>
+          <label class="chk"><input type="checkbox" id="cGlow" checked> Leuchten</label>
+        </div>
+        <div class="btns">
+          <button id="btnColor" aria-pressed="false">Flächen einfärben: Nein</button>
+          <button id="btnCopy">Koordinaten kopieren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <section class="panel" style="margin-top:16px" aria-label="Lampe und Schatten">
+    <h2>Drei Lampen in 4D · R, I, J</h2>
+    <p class="note">R = reeller Kanal, I und J = zwei Quaternionenrichtungen. Die drei zentralen Blickrichtungen R, I, J sind paarweise orthogonal. Jede Punktquelle besitzt ihren eigenen senkrechten 3D-Schirm. Alle Schirme werden mit derselben lokalen Abbildung dargestellt; einzelne Lichtstrahlen sind nicht paarweise orthogonal. Geometrisches Modell mit verstellbaren Lampenpositionen; keine Welleninterferenz. Oberhalb 4D wird zuerst nach 4D projiziert, unterhalb 4D mit Nullkoordinaten eingebettet.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+      <label>Rahmendrehung R–K (rad) <output id="lampXValue">−2,0</output><input aria-label="Rahmendrehung R K" id="lampX" type="range" min="-50" max="50" value="0"></label>
+      <label>Rahmendrehung I–J (rad) <output id="lampYValue">2,5</output><input aria-label="Rahmendrehung I J" id="lampY" type="range" min="-50" max="50" value="0"></label>
+      <label>Lampenabstand außerhalb Objekt <output id="lampDistanceValue">5,0</output><input aria-label="Lampenabstand" id="lampDistance" type="range" min="10" max="150" value="50"></label>
+    </div>
+    <div class="checks" style="flex-direction:row;flex-wrap:wrap;margin:12px 0">
+      <label class="chk"><input id="channelR" type="checkbox" checked> R · ω₃ = 0,010050…</label>
+      <label class="chk"><input id="channelI" type="checkbox" checked> I · ω₁ = 0,560689…</label>
+      <label class="chk"><input id="channelJ" type="checkbox" checked> J · ω₂ = 0,429261…</label>
+      <label>Schirmabstand hinter Objekt <input id="lampSpread" aria-label="Schirmabstand hinter Objekt" type="range" min="0" max="60" value="25"></label>
+      <label class="chk"><input id="lampOn" type="checkbox" checked> Lampe an</label>
+      <label class="chk"><input id="lampRays" type="checkbox" checked> Lichtstrahlen</label>
+      <label class="chk"><input id="shadowEdges" type="checkbox" checked> Schattenkanten</label><label class="chk"><input id="shadowIDs" type="checkbox"> Punktnummern</label><button id="lampReset" type="button">Lampe zurücksetzen</button>
+    </div>
+    <canvas id="shadowCanvas" width="1000" height="400" style="height:360px;background:#080d18;cursor:default;border:1px solid var(--line)" aria-label="Drei räumliche Schatten von R, I und J, jeweils mit Lampe und Strahlen"></canvas>
+    <p id="shadowReadout" class="note" style="margin:8px 0 0" aria-live="off"></p>
+  </section>
+
+  <p id="colorLegend" class="note" hidden>Verzerrung der dargestellten Dreiecke: <span style="color:#49dfa0">Grün = winkeltreu</span> · <span style="color:#ead45b">Gelb = mittel</span> · <span style="color:#ff6873">Rot = stark / Linienbild</span> · <span style="color:#bd9aff">Violett = Punktbild (κ undefiniert)</span>. κ wird aus dem ebenen Bilddreieck berechnet; bei Perspektive ist dies keine lokale Ableitung der Projektion.</p>
+  <p id="angleReadout" class="note" aria-live="off" style="color:#ffe34d;font-size:18px">Bildwinkel bei i wird berechnet …</p>
+  <div class="metrics" id="metrics"></div>
+  <div class="verdict" id="verdict"><span class="tag">—</span><span>wird berechnet …</span></div>
+
+  <div class="lower">
+    <section class="panel">
+      <h2>Adjazenzspektrum</h2>
+      <p class="note">Im Browser aus der Adjazenzmatrix berechnet (Jacobi-Verfahren), nicht aus einer Tabelle gelesen. Der Grad <em>k</em> ist gold markiert.</p>
+      <div class="tblwrap">
+        <table><thead><tr><th>Eigenwert</th><th>Vielfachheit</th><th>Anteil</th></tr></thead><tbody id="spec"></tbody></table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Eckenliste</h2>
+      <p class="note">Die erzeugten Koordinaten, erste 20 Zeilen. „Koordinaten kopieren“ legt Ecken und Kanten vollständig als JSON in die Zwischenablage.</p>
+      <pre id="dump"></pre>
+    </section>
+  </div>
+
+  <footer>
+    Erzeugungsregel: <code>V = { x ∈ {0,±1}ⁿ : genau zwei Einträge ≠ 0 }</code>, Kanten zwischen Ecken im kleinsten Abstand <code>d² = 2</code>. Daraus folgen Eckenzahl, Kantenzahl, Dreieckszahl, Grad und Spektrum ohne weitere Annahme. Die Ramanujan-Prüfung vergleicht den größten nichttrivialen |Eigenwert| mit <code>2√(k−1)</code>. Die ω-Konstanten und der χ-Twist aus dem Adrian-Struktur-Modell sind hier nicht enthalten — sie folgen nicht aus dieser Regel allein.
+  </footer>
+</div>
+
+<script>
+'use strict';
+/* ---------- Geometrie ---------- */
+function build(n){
+  const V=[];
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++)
+    for(const si of [1,-1]) for(const sj of [1,-1]){
+      const v=new Array(n).fill(0); v[i]=si; v[j]=sj; V.push(v);
+    }
+  const E=[];
+  for(let a=0;a<V.length;a++) for(let b=a+1;b<V.length;b++){
+    let s=0; for(let t=0;t<n;t++){const d=V[a][t]-V[b][t]; s+=d*d;}
+    if(s===2) E.push([a,b]);
+  }
+  const N=V.length;
+  const adj=Array.from({length:N},()=>new Set());
+  for(const [a,b] of E){ adj[a].add(b); adj[b].add(a); }
+  const k=adj[0].size;
+  let tri=0;
+  for(const [a,b] of E){ for(const c of adj[a]) if(adj[b].has(c)) tri++; }
+  tri/=3;
+  const faces=[];
+  for(const [a,b] of E) for(const c of adj[a])
+    if(c>b && adj[b].has(c)) faces.push([a,b,c]);
+  // Ursprüngliche gleichseitige Fläche: sqrt(3)/2 bei Kantenlänge sqrt(2).
+  // Einheitliche D3-Skalierung macht ihre tatsächliche Modellfläche zu pi.
+  const modelScale=n===3?Math.sqrt(2*Math.PI/Math.sqrt(3)):1;
+  if(n===3) for(const v of V) for(let i=0;i<n;i++) v[i]*=modelScale;
+  return {n,V,E,adj,k,tri,faces,modelScale};
+}
+
+/* ---------- Eigenwerte (zyklisches Jacobi, symmetrisch) ---------- */
+function eigenvalues(adj,N){
+  const A=new Float64Array(N*N);
+  for(let i=0;i<N;i++) for(const j of adj[i]) A[i*N+j]=1;
+  for(let sweep=0; sweep<60; sweep++){
+    let off=0;
+    for(let p=0;p<N;p++) for(let q=p+1;q<N;q++) off+=A[p*N+q]*A[p*N+q];
+    if(off<1e-18) break;
+    for(let p=0;p<N;p++) for(let q=p+1;q<N;q++){
+      const apq=A[p*N+q];
+      if(Math.abs(apq)<1e-14) continue;
+      const theta=(A[q*N+q]-A[p*N+p])/(2*apq);
+      const t=Math.sign(theta||1)/(Math.abs(theta)+Math.sqrt(theta*theta+1));
+      const c=1/Math.sqrt(t*t+1), s=t*c;
+      for(let r=0;r<N;r++){
+        const arp=A[r*N+p], arq=A[r*N+q];
+        A[r*N+p]=c*arp-s*arq; A[r*N+q]=s*arp+c*arq;
+      }
+      for(let r=0;r<N;r++){
+        const apr=A[p*N+r], aqr=A[q*N+r];
+        A[p*N+r]=c*apr-s*aqr; A[q*N+r]=s*apr+c*aqr;
+      }
+    }
+  }
+  const ev=[]; for(let i=0;i<N;i++) ev.push(A[i*N+i]);
+  return ev.sort((a,b)=>b-a);
+}
+function group(ev){
+  const out=[];
+  for(const x of ev){
+    const r=Math.round(x*1e4)/1e4;
+    const last=out[out.length-1];
+    if(last && Math.abs(last.v-r)<1e-3) last.m++; else out.push({v:r,m:1});
+  }
+  return out;
+}
+
+/* ---------- Rotation in n Dimensionen ---------- */
+function identity(n){ const M=[]; for(let i=0;i<n;i++){ M.push(new Array(n).fill(0)); M[i][i]=1; } return M; }
+function spin(M,n,i,j,a){
+  const c=Math.cos(a), s=Math.sin(a);
+  for(let r=0;r<n;r++){
+    const x=M[r][i], y=M[r][j];
+    M[r][i]=c*x-s*y; M[r][j]=s*x+c*y;
+  }
+}
+
+/* ---------- Zustand ---------- */
+const S={n:5, g:null, rot:null, planes:[], paused:false, zoom:1,
+         speedA:0.30, speedB:0.18, dist:3.4, drag:null, colorFaces:false, rotationStage:null};
+
+function setN(n){
+  document.getElementById('angleReadout').hidden=n!==3;
+  S.n=n; S.g=build(n); S.rot=identity(n); S.zoom=1; S.rotationStage=null;
+  S.planes=[];
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++)
+    S.planes.push({i,j, hi:(j>=4), f:0.55+0.5*Math.sin(7.3*(i+1)*(j+2))});
+  refreshReadout();
+  document.querySelectorAll('#segN button').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.n===n)));
+  const names={3:'D₃ — Kuboktaeder',4:'D₄ — 24-Zell',5:'D₅ — rektifiziertes 5-Orthoplex',
+               6:'D₆ — Wurzelpolytop',7:'D₇ — rektifiziertes 7-Orthoplex',8:'D₈ — rektifiziertes 8-Orthoplex'};
+  ovName.textContent=names[n]||('D'+n);
+  ovDim.textContent=n===3?'Drehachse r–i · σ entlang r→i: 0 bis 1 · M bei σ = ½ · Fläche π':n+' Dimensionen · '+(n*(n-1)/2)+' Rotationsebenen';
+}
+
+/* ---------- Messwerte ---------- */
+function refreshReadout(){
+  const g=S.g, N=g.V.length;
+  const ev=eigenvalues(g.adj,N);
+  const grp=group(ev);
+  let maxNon=0;
+  for(const x of ev) if(Math.abs(x-g.k)>1e-6) maxNon=Math.max(maxNon,Math.abs(x));
+  const bound=2*Math.sqrt(g.k-1);
+  const ok=maxNon<=bound+1e-9;
+
+  const de=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+  metrics.innerHTML=[
+    ['Dimension', g.n+'D'],
+    ['Ecken', de(N)],
+    ['Kanten', de(g.E.length)],
+    ['Dreiecke', de(g.tri)],
+    ['Grad k', de(g.k), 1],
+    ['max |λ| ≠ k', de(maxNon,3)],
+    ['2√(k−1)', de(bound,3)],
+    ['ρ(B) = k−1', de(g.k-1)]
+  ].map(([k,v,gold])=>`<div class="metric"><div class="k">${k}</div><div class="v${gold?' gold':''}">${v}</div></div>`).join('');
+
+  verdict.className='verdict '+(ok?'pass':'fail');
+  verdict.innerHTML=`<span class="tag">${ok?'Ramanujan':'kein Ramanujan'}</span>
+    <span><code>${de(maxNon,3)}</code> ${ok?'≤':'>'} <code>${de(bound,3)}</code>
+    — D<sub>${g.n}</sub> ${ok?'erfüllt':'verletzt'} die Ramanujan-Bedingung.</span>`;
+
+  const mmax=Math.max(...grp.map(o=>o.m));
+  spec.innerHTML=grp.map(o=>`<tr class="${Math.abs(o.v-g.k)<1e-6?'triv':''}">
+    <td>${de(o.v,Math.abs(o.v-Math.round(o.v))<1e-6?0:4)}</td><td>${o.m}</td>
+    <td><span class="bar" style="width:${Math.max(3,Math.round(58*o.m/mmax))}px"></span></td></tr>`).join('');
+
+  dump.textContent=g.V.slice(0,20).map((v,i)=>String(i).padStart(3,' ')+'  ('+v.map(x=>x===0?' 0':(x>0?'+1':'-1')).join(', ')+')')
+    .join('\n')+(N>20?`\n…  ${N-20} weitere`:'');
+}
+
+/* ---------- Zeichnen ---------- */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let W=900,H=620,DPR=1;
+function resize(){
+  const r=cv.getBoundingClientRect();
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=Math.max(320,Math.round(r.width)); H=Math.round(Math.min(640,Math.max(380,W*0.69)));
+  cv.style.height=H+'px'; cv.width=W*DPR; cv.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+new ResizeObserver(resize).observe(cv.parentElement);
+
+function project(){
+  const n=S.n, R=S.rot, V=S.g.V, pts=new Array(V.length);
+  const scale=Math.min(W,H)*0.33*S.zoom;
+  const p=new Array(n);
+  // Drehzentrum nur aus i und r bestimmen; j geht nicht in diese Rechnung ein.
+  const pivot=n===3?V[S.g.faces[0][0]].map((x,k)=>(x+V[S.g.faces[0][2]][k])/2):new Array(n).fill(0);
+  for(let a=0;a<V.length;a++){
+    for(let r=0;r<n;r++){ let s=0; for(let c=0;c<n;c++) s+=R[r][c]*(V[a][c]-pivot[c]); p[r]=s/S.g.modelScale; }
+    // Perspektive stufenweise: nD → (n-1)D → … → 3D → 2D
+    let k=1;
+    let world4=null;
+    for(let d=n-1;d>=3;d--){
+      if(d===3)world4=p.slice(0,4);
+      const f=S.dist/(S.dist-p[d]);
+      for(let t=0;t<d;t++) p[t]*=f;
+      k*=f;
+    }
+    const f3=S.dist/(S.dist-p[2]);
+    k*=f3;
+    pts[a]={x:W/2+p[0]*f3*scale, y:H/2-p[1]*f3*scale, d:k, world:p.slice(0,3), world4:world4||[...p.slice(0,3),0]};
+  }
+  return pts;
+}
+
+// Affine Abbildung vom gleichseitigen Originaldreieck auf das Bilddreieck.
+function measuredAngle(a,b,c){
+  const ux=b.x-a.x,uy=b.y-a.y,vx=c.x-a.x,vy=c.y-a.y;
+  if(Math.hypot(ux,uy)<1e-7 || Math.hypot(vx,vy)<1e-7)return null;
+  return Math.atan2(Math.abs(ux*vy-uy*vx),ux*vx+uy*vy);
+}
+function triangleDistortion(a,b,c){
+  const x=(b.x-a.x)/Math.SQRT2, y=(b.y-a.y)/Math.SQRT2;
+  const u=(2*(c.x-a.x)-(b.x-a.x))/Math.sqrt(6);
+  const v=(2*(c.y-a.y)-(b.y-a.y))/Math.sqrt(6);
+  const trace=x*x+y*y+u*u+v*v;
+  if(trace<1e-16) return null;
+  const det=Math.abs(x*v-y*u);
+  const largest=(trace+Math.sqrt(Math.max(0,trace*trace-4*det*det)))/2;
+  const s1=Math.sqrt(largest), s2=det/s1;
+  return Math.max(0,Math.min(1,(s1-s2)/(s1+s2)));
+}
+function paintFaces(pts){
+  const faces=S.g.faces.slice().sort((a,b)=>
+    a.reduce((s,i)=>s+pts[i].d,0)-b.reduce((s,i)=>s+pts[i].d,0));
+  ctx.save(); ctx.shadowBlur=0;
+  for(const f of faces){
+    const [a,b,c]=f.map(i=>pts[i]);
+    if(![a,b,c].every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))) continue;
+    const k=triangleDistortion(a,b,c);
+    ctx.fillStyle=ctx.strokeStyle=k===null?'#bd9aff':`hsl(${145*(1-k)},78%,62%)`;
+    if(k===null){
+      ctx.globalAlpha=0.8; ctx.beginPath();ctx.arc(a.x,a.y,3.5,0,2*Math.PI);ctx.fill();
+    }else{
+      ctx.globalAlpha=k>0.999999?0.55:0.12;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.closePath();
+      if(k>0.999999){ctx.lineWidth=1.3;ctx.stroke();}else ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+// Rechtsmultiplikation: feste körpergebundene r–i-Achse; unabhängig von j.
+function rotateAboutAxis(R,axis,angle){
+  const norm=Math.hypot(...axis), [x,y,z]=axis.map(v=>v/norm);
+  const c=Math.cos(angle),s=Math.sin(angle),t=1-c;
+  const Q=[[c+x*x*t,x*y*t-z*s,x*z*t+y*s],
+           [y*x*t+z*s,c+y*y*t,y*z*t-x*s],
+           [z*x*t-y*s,z*y*t+x*s,c+z*z*t]];
+  for(let row=0;row<3;row++){
+    const old=R[row].slice();
+    for(let col=0;col<3;col++) R[row][col]=old.reduce((sum,v,k)=>sum+v*Q[k][col],0);
+  }
+}
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function lowestPointTurn(R,axis,relativeJ){
+  const len=Math.hypot(...axis),n=axis.map(x=>x/len);
+  const dot=n.reduce((s,x,k)=>s+x*relativeJ[k],0);
+  const u=relativeJ.map((x,k)=>x-dot*n[k]),v=cross3(n,u);
+  const a=R[1].reduce((s,x,k)=>s+x*u[k],0),b=R[1].reduce((s,x,k)=>s+x*v[k],0);
+  if(Math.hypot(a,b)<1e-12)return 0;
+  const angle=(Math.atan2(b,a)+Math.PI)%(2*Math.PI);
+  return angle>2*Math.PI-1e-10?0:angle;
+}
+function advanceD3(dt){
+  const f=S.g.faces[0],vi=S.g.V[f[0]],vj=S.g.V[f[1]],vr=S.g.V[f[2]];
+  const axis=vi.map((x,k)=>x-vr[k]),m=vi.map((x,k)=>(x+vr[k])/2);
+  if(!S.rotationStage){
+    S.rotationStage={phase:'lower',remaining:lowestPointTurn(S.rot,axis,vj.map((x,k)=>x-m[k]))};
+  }
+  const stage=S.rotationStage;
+  if(stage.phase==='lower'){
+    const step=Math.min(stage.remaining,S.speedA*dt);
+    rotateAboutAxis(S.rot,axis,step);stage.remaining-=step;
+    ovDim.textContent='1 · j zum tiefsten Punkt · Höhe im 3D-Modell';
+    if(stage.remaining<=1e-10){stage.phase='hold';stage.wait=0.8;}
+  }else if(stage.phase==='hold'){
+    ovDim.textContent='j am tiefsten Punkt · kurzer Halt';
+    stage.wait-=dt;
+    if(stage.wait<=0){
+      const worldAxis=S.rot.map(row=>row.reduce((sum,x,k)=>sum+x*axis[k],0));
+      let horizontal=cross3([0,1,0],worldAxis);
+      if(Math.hypot(...horizontal)<1e-10)horizontal=[1,0,0];
+      stage.axis=[0,1,2].map(k=>S.rot.reduce((sum,row,r)=>sum+row[k]*horizontal[r],0));
+      stage.phase='second';
+    }
+  }else{
+    rotateAboutAxis(S.rot,stage.axis,S.speedA*dt);
+    ovDim.textContent='2 · Drehung um die zweite waagerechte Achse durch M · quer zur ersten Achse';
+  }
+}
+let simulationTime=0;
+function frame(dt){
+  if(!S.paused){
+    simulationTime+=dt;
+    if(S.n===3){
+      advanceD3(dt);
+    }else for(const pl of S.planes){
+      const sp=(pl.hi?S.speedB:S.speedA)*pl.f*dt;
+      if(sp) spin(S.rot,S.n,pl.i,pl.j,sp);
+    }
+  }
+  const pts=project();
+  drawLampShadow(pts);
+  ctx.clearRect(0,0,W,H);
+  const grad=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*0.6);
+  grad.addColorStop(0,'#0d1324'); grad.addColorStop(1,'#060a14');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+  let dmin=Infinity,dmax=-Infinity;
+  for(const p of pts){ if(p.d<dmin)dmin=p.d; if(p.d>dmax)dmax=p.d; }
+  const span=Math.max(1e-6,dmax-dmin);
+  const depth=p=>(p.d-dmin)/span;
+
+  if(S.colorFaces) paintFaces(pts);
+
+  if(cEdges.checked){
+    const E=S.g.E;
+    const order=E.map((e,i)=>i).sort((a,b)=>(pts[E[a][0]].d+pts[E[a][1]].d)-(pts[E[b][0]].d+pts[E[b][1]].d));
+    ctx.lineCap='round';
+    if(cGlow.checked){ ctx.shadowColor='rgba(95,208,214,.5)'; }
+    for(const i of order){
+      const [a,b]=E[i], pa=pts[a], pb=pts[b];
+      const t=cDepth.checked?(depth(pa)+depth(pb))/2:0.75;
+      ctx.shadowBlur=cGlow.checked?2+6*t:0;
+      ctx.globalAlpha=0.16+0.74*t;
+      const rgb=t>0.62?'228,178,63':'95,208,214';
+      ctx.strokeStyle='rgba('+rgb+','+(0.5+0.5*t).toFixed(3)+')';
+      ctx.lineWidth=0.5+1.5*t;
+      ctx.beginPath(); ctx.moveTo(pa.x,pa.y); ctx.lineTo(pb.x,pb.y); ctx.stroke();
+    }
+    ctx.shadowBlur=0;
+  }
+  if(cVerts.checked){
+    const order=pts.map((p,i)=>i).sort((a,b)=>pts[a].d-pts[b].d);
+    for(const i of order){
+      const p=pts[i], t=cDepth.checked?depth(p):0.8;
+      ctx.globalAlpha=0.3+0.7*t;
+      ctx.fillStyle='#e4b23f';
+      ctx.shadowColor='rgba(228,178,63,.7)'; ctx.shadowBlur=cGlow.checked?3+9*t:0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,1.1+2.9*t,0,6.2832); ctx.fill();
+    }
+    ctx.shadowBlur=0;
+  }
+  ctx.globalAlpha=1;
+  if(S.n===3 && S.g.faces.length){
+    const triangle=S.g.faces[0].map(i=>pts[i]);
+    ctx.save();ctx.globalAlpha=1;ctx.shadowBlur=0;
+    // Verlängerte Achse macht die feststehenden Endpunkte sichtbar.
+    const pi=triangle[0],pr=triangle[2],dx=pi.x-pr.x,dy=pi.y-pr.y;
+    ctx.strokeStyle='rgba(255,255,255,0.65)';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);
+    ctx.beginPath();ctx.moveTo(pr.x-dx*0.45,pr.y-dy*0.45);
+    ctx.lineTo(pi.x+dx*0.45,pi.y+dy*0.45);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#ffe34d';ctx.lineWidth=4;ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(triangle[0].x,triangle[0].y);
+    ctx.lineTo(triangle[1].x,triangle[1].y);
+    ctx.lineTo(triangle[2].x,triangle[2].y);ctx.closePath();
+    ctx.fillStyle='rgba(255,227,77,0.48)';ctx.fill();ctx.stroke();
+    const center={x:triangle.reduce((sum,p)=>sum+p.x,0)/3,
+                  y:triangle.reduce((sum,p)=>sum+p.y,0)/3};
+    ctx.font='bold 23px Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    triangle.forEach((p,index)=>{
+      let dx=p.x-center.x,dy=p.y-center.y;
+      const length=Math.hypot(dx,dy);
+      if(length<1e-6){dx=Math.cos(index*2*Math.PI/3);dy=Math.sin(index*2*Math.PI/3);}
+      else{dx/=length;dy/=length;}
+      const x=p.x+dx*22,y=p.y+dy*22;
+      ctx.fillStyle='#ffe34d';ctx.beginPath();ctx.arc(p.x,p.y,4,0,2*Math.PI);ctx.fill();
+      ctx.strokeStyle='#060a14';ctx.lineWidth=5;ctx.strokeText(['i','j','r'][index],x,y);
+      ctx.fillText(['i','j','r'][index],x,y);
+    });
+    // Referenz im Schatten: senkrecht zur projizierten i–r-Strecke am Punkt i.
+    // Keine Behauptung über einen räumlichen rechten Winkel oder eine geänderte Lichtquelle.
+    const edgeX=triangle[2].x-triangle[0].x,edgeY=triangle[2].y-triangle[0].y;
+    const edgeLength=Math.hypot(edgeX,edgeY);
+    if(edgeLength>1e-6){
+      const ux=edgeX/edgeLength,uy=edgeY/edgeLength;
+      let nx=-uy,ny=ux;
+      // Blau auf der Außenseite des Dreiecks; j bestimmt nur die Zeichenseite.
+      if(nx*(triangle[1].x-pi.x)+ny*(triangle[1].y-pi.y)>0){nx=-nx;ny=-ny;}
+      const length=Math.max(55,Math.min(125,edgeLength*0.45)),mark=13;
+      ctx.strokeStyle='#389cff';ctx.fillStyle='#78bdff';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(pi.x,pi.y);ctx.lineTo(pi.x+nx*length,pi.y+ny*length);ctx.stroke();
+      ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(pi.x+ux*mark,pi.y+uy*mark);
+      ctx.lineTo(pi.x+(ux+nx)*mark,pi.y+(uy+ny)*mark);
+      ctx.lineTo(pi.x+nx*mark,pi.y+ny*mark);ctx.stroke();
+      const tx=pi.x+nx*32+ux*30,ty=pi.y+ny*32+uy*30;
+      ctx.font='bold 17px Georgia, serif';ctx.strokeStyle='#060a14';ctx.lineWidth=4;
+      ctx.strokeText('π/2',tx,ty);ctx.fillText('π/2',tx,ty);
+    }
+    const alpha=measuredAngle(pi,triangle[2],triangle[1]);
+    const readout=document.getElementById('angleReadout');
+    if(alpha===null){
+      readout.textContent='Bildwinkel bei i: undefiniert (projizierte Kante auf einen Punkt zusammengefallen)';
+    }else{
+      const degrees=alpha*180/Math.PI;
+      const label=degrees.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+'°';
+      readout.textContent='Berechneter Bildwinkel r–i–j: '+label+' · ursprünglicher Dreieckswinkel: 60°';
+      const start=Math.atan2(triangle[2].y-pi.y,triangle[2].x-pi.x);
+      const finish=Math.atan2(triangle[1].y-pi.y,triangle[1].x-pi.x);
+      const delta=Math.atan2(Math.sin(finish-start),Math.cos(finish-start));
+      const radius=Math.min(38,Math.hypot(triangle[2].x-pi.x,triangle[2].y-pi.y)*0.25,
+        Math.hypot(triangle[1].x-pi.x,triangle[1].y-pi.y)*0.25);
+      ctx.strokeStyle='#ffed8a';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(pi.x,pi.y,radius,start,start+delta,delta<0);ctx.stroke();
+      const tx=pi.x+Math.cos(start+delta/2)*(radius+24),ty=pi.y+Math.sin(start+delta/2)*(radius+24);
+      ctx.font='bold 16px Georgia, serif';ctx.fillStyle='#ffed8a';ctx.strokeStyle='#060a14';ctx.lineWidth=4;
+      ctx.strokeText(label,tx,ty);ctx.fillText(label,tx,ty);
+    }
+    // M ist der projizierte räumliche Mittelpunkt, nicht der perspektivische Pixelmittelwert.
+    ctx.fillStyle='#ffffff';ctx.strokeStyle='#060a14';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(W/2,H/2,5,0,2*Math.PI);ctx.fill();ctx.stroke();
+    ctx.font='bold 16px Georgia, serif';ctx.lineWidth=4;
+    ctx.strokeText('M · σ = ½',W/2,H/2+22);ctx.fillText('M · σ = ½',W/2,H/2+22);
+    ctx.restore();
+  }
+}
+
+
+/* Gemeinsame 4D-Geometrie: R,I,J,K. Punktlicht-Schnitt mit der Hyperebene K=screenK. */
+function lampProject4(point,light,screenK){
+  const den=point[3]-light[3];
+  if(Math.abs(den)<1e-10)return null;
+  const t=(screenK-light[3])/den;
+  if(!Number.isFinite(t)||t<1)return null;
+  return point.map((_,a)=>a===3?screenK:light[a]+t*(point[a]-light[a]));
+}
+const lampUI=Object.fromEntries(['lampX','lampY','lampDistance','lampOn','lampRays','shadowCanvas','shadowReadout','lampSpread','channelR','channelI','channelJ','shadowEdges','shadowIDs'].map(id=>[id,document.getElementById(id)]));
+function updateLampLabels(){
+  for(const id of ['lampX','lampY','lampDistance'])document.getElementById(id+'Value').textContent=(+lampUI[id].value/10).toLocaleString('de-DE',{minimumFractionDigits:1});
+}
+for(const id of ['lampX','lampY','lampDistance'])lampUI[id].addEventListener('input',updateLampLabels);
+document.getElementById('lampReset').addEventListener('click',()=>{lampUI.lampX.value=0;lampUI.lampY.value=0;lampUI.lampDistance.value=50;lampUI.lampSpread.value=25;for(const id of ['lampOn','lampRays','channelR','channelI','channelJ'])lampUI[id].checked=true;updateLampLabels();});
+function drawLampShadow(pts){
+  const canvas=lampUI.shadowCanvas,c=canvas.getContext('2d');
+  const w=Math.max(280,Math.round(canvas.getBoundingClientRect().width)),narrow=w<700,h=narrow?900:410;
+  const ratio=Math.min(2,devicePixelRatio||1);
+  if(canvas.width!==w*ratio||canvas.height!==h*ratio){canvas.width=w*ratio;canvas.height=h*ratio;canvas.style.height=h+'px';}
+  c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
+  const points=pts.map(p=>p.world4);if(points.some(p=>!p.every(Number.isFinite)))return;
+  const frame4=Array.from({length:4},(_,a)=>Array.from({length:4},(_,b)=>+(a===b)));
+  const turn=(a,b,t)=>{for(const v of frame4){const x=v[a],y=v[b];v[a]=Math.cos(t)*x-Math.sin(t)*y;v[b]=Math.sin(t)*x+Math.cos(t)*y;}};
+  turn(0,3,+lampUI.lampX.value/10);turn(1,2,+lampUI.lampY.value/10);
+  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+  const local=points.map(p=>frame4.map(axis=>dot(p,axis)));
+  const radius=Math.max(...points.map(p=>Math.hypot(...p))),distance=radius+ +lampUI.lampDistance.value/10;
+  const screenK=-radius- +lampUI.lampSpread.value/10;
+  const channels=['R','I','J'].map((name,i)=>{
+    const axes=[(i+1)%3,(i+2)%3,3,i];
+    const source=local.map(p=>axes.map(a=>p[a]));
+    const light=[0,0,0,distance];
+    return {name,light,source,axes:axes.slice(0,3).map(a=>['R','I','J','K'][a]),color:['#e4b23f','#5fd0d6','#bd9aff'][i],shadow:source.map(p=>lampProject4(p,light,screenK)),on:lampUI.lampOn.checked&&lampUI['channel'+name].checked};
+  });
+  const view=p=>[(p[0]-p[1])/Math.sqrt(2),(p[0]+p[1]-2*p[2])/Math.sqrt(6)];
+  const all=channels.flatMap(ch=>[...ch.source,...ch.shadow.filter(Boolean)]).map(view);
+  const extent=Math.max(3,...all.flatMap(p=>p.map(Math.abs)));
+  channels.forEach((ch,i)=>{
+    const x=narrow?0:i*w/3,y=narrow?i*h/3:0,cw=narrow?w:w/3,chh=narrow?h/3:h;
+    c.save();c.beginPath();c.rect(x+3,y+3,cw-6,chh-6);c.clip();
+    c.fillStyle='#101829';c.fillRect(x+3,y+3,cw-6,chh-6);
+    const scale=Math.min(cw-38,chh-100)/(2*extent),cx=x+cw/2,cy=y+chh/2+15;
+    const xy=p=>{const a=view(p);return [cx+a[0]*scale,cy-a[1]*scale];};
+    c.fillStyle=ch.color;c.font='bold 17px system-ui';c.fillText('Lampe '+ch.name+' · 4D → 3D',x+14,y+27);
+    c.fillStyle='#8495b5';c.font='11px system-ui';c.fillText('Blick '+ch.name+' · Schirmachsen '+ch.axes.join(', '),x+14,y+46);
+    // Coordinate axes of the common shadow space.
+    c.strokeStyle='#344461';c.lineWidth=1;const origin=xy([0,0,0,screenK]);
+    for(let a=0;a<3;a++){const p=[0,0,0,screenK];p[a]=extent*.75;const end=xy(p);c.beginPath();c.moveTo(...origin);c.lineTo(...end);c.stroke();c.fillStyle='#627695';c.fillText(ch.axes[a],end[0]+3,end[1]);}
+    c.strokeStyle='#5d6e8955';if(lampUI.shadowEdges.checked)for(const [a,b] of S.g.E){c.beginPath();c.moveTo(...xy(ch.source[a]));c.lineTo(...xy(ch.source[b]));c.stroke();}
+    const lp=[x+cw-28,y+28]; // Lamp marker is schematic: source projects to the screen origin.
+    const spots=ch.shadow.filter(Boolean).map(xy);
+    const parents=spots.map((_,i)=>i);const root=i=>parents[i]===i?i:(parents[i]=root(parents[i]));
+    for(let a=0;a<spots.length;a++)for(let b=0;b<a;b++)if(Math.hypot(spots[a][0]-spots[b][0],spots[a][1]-spots[b][1])<=4)parents[root(a)]=root(b);
+    const groups=new Set(spots.map((_,i)=>root(i))).size;
+    if(ch.on){
+      if(lampUI.lampRays.checked){c.strokeStyle=ch.color+'30';const step=Math.max(1,Math.ceil(points.length/12));for(let j=0;j<points.length;j+=step){if(!ch.shadow[j])continue;c.beginPath();c.moveTo(...xy(ch.light));c.lineTo(...xy(ch.shadow[j]));c.stroke();}}
+      c.strokeStyle=ch.color;c.lineWidth=1.3;if(lampUI.shadowEdges.checked)for(const [a,b] of S.g.E){if(!ch.shadow[a]||!ch.shadow[b])continue;c.beginPath();c.moveTo(...xy(ch.shadow[a]));c.lineTo(...xy(ch.shadow[b]));c.stroke();}
+      c.fillStyle=ch.color;ch.shadow.forEach((p,id)=>{if(!p)return;c.beginPath();c.arc(...xy(p),2,0,Math.PI*2);c.fill();if(lampUI.shadowIDs.checked)c.fillText(String(id+1),xy(p)[0]+4,xy(p)[1]-4);});
+    }
+    c.fillStyle=ch.on?ch.color:'#536079';c.shadowColor=ch.color;c.shadowBlur=ch.on?14:0;c.beginPath();c.arc(...lp,7,0,2*Math.PI);c.fill();c.shadowBlur=0;c.font='bold 13px system-ui';c.fillText(ch.name,lp[0]+10,lp[1]-7);
+    c.font='11px system-ui';c.fillStyle='#8495b5';c.fillText(ch.on?points.length+' IDs · '+groups+' Punktgruppen (4 px)':'Kanal aus',x+14,y+chh-15);c.restore();
+  });
+  // Measure the invariant in the original n-dimensional rotation, before perspective.
+  const radii=S.g.V.map(v=>{const p=S.rot.map(row=>row.reduce((a,x,j)=>a+x*v[j],0));return p.reduce((a,x)=>a+x*x,0);});
+  const original=S.g.V[0].reduce((a,x)=>a+x*x,0),error=Math.max(...radii.map(v=>Math.abs(v-original)));
+  const base={3:[44,36],4:[216,216],5:[680,1296],6:[1660,7776],7:[3444,46656],8:[6384,279936]}[S.n];
+  const omega3=.010050071484529;
+  lampUI.shadowReadout.textContent='INVARIANT: ursprüngliche Norm² '+original.toFixed(6)+' · Drehfehler '+error.toExponential(1)+' · Simulationszeit τ = '+simulationTime.toFixed(2)+' s · Blickwinkel R/I/J: 90° · lokale Schirme = '+screenK.toFixed(2)+'. ω₃-Anteil gerundet: '+Math.round(base[0]*omega3)+' / '+Math.round(base[1]*omega3)+' (Sₙ / 6ⁿ⁻¹). Gleicher Bildmaßstab. τ ist Animationszeit, noch nicht das ursprüngliche Ω-Modell. Punktgruppen zählen Überlappungen mit 4 px Abstand, keine verlorenen Ecken.';
+}
+updateLampLabels();
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  frame(dt); requestAnimationFrame(loop);
+}
+
+/* ---------- Bedienung ---------- */
+const segN=document.getElementById('segN');
+segN.innerHTML=[3,4,5,6,7,8].map(n=>`<button data-n="${n}" aria-pressed="false">D${n}</button>`).join('');
+segN.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setN(+b.dataset.n); });
+
+const btnColor=document.getElementById('btnColor');
+const colorLegend=document.getElementById('colorLegend');
+btnColor.addEventListener('click',()=>{
+  S.colorFaces=!S.colorFaces;
+  btnColor.textContent='Flächen einfärben: '+(S.colorFaces?'Ja':'Nein');
+  btnColor.setAttribute('aria-pressed',String(S.colorFaces));
+  colorLegend.hidden=!S.colorFaces;
+});
+const fmt=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+spA.addEventListener('input',()=>{ S.speedA=+spA.value/100; vA.textContent=fmt(S.speedA); });
+spB.addEventListener('input',()=>{ S.speedB=+spB.value/100; vB.textContent=fmt(S.speedB); });
+dist.addEventListener('input',()=>{ S.dist=+dist.value/10; vD.textContent=fmt(S.dist); });
+btnPause.addEventListener('click',()=>{ S.paused=!S.paused; btnPause.textContent=S.paused?'Weiter':'Pause'; });
+btnReset.addEventListener('click',()=>{ S.rot=identity(S.n); S.zoom=1; S.rotationStage=null; });
+
+btnCopy.addEventListener('click',async()=>{
+  const g=S.g;
+  const txt=JSON.stringify({dimension:g.n, ecken:g.V, kanten:g.E, grad:g.k, dreiecke:g.tri, koordinatenSkalierung:g.modelScale},null,1);
+  try{ await navigator.clipboard.writeText(txt); btnCopy.textContent='Kopiert'; }
+  catch(_){ dump.textContent=txt; btnCopy.textContent='Unten eingefügt'; }
+  setTimeout(()=>btnCopy.textContent='Koordinaten kopieren',1800);
+});
+
+cv.addEventListener('pointerdown',e=>{ S.drag={x:e.clientX,y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove',e=>{
+  if(!S.drag) return;
+  S.rotationStage=null;
+  const dx=(e.clientX-S.drag.x)/160, dy=(e.clientY-S.drag.y)/160;
+  S.drag={x:e.clientX,y:e.clientY};
+  spin(S.rot,S.n,0,2,dx); spin(S.rot,S.n,1,2,dy);
+});
+addEventListener('pointerup',()=>{ S.drag=null; });
+cv.addEventListener('wheel',e=>{ e.preventDefault(); S.zoom=Math.min(3,Math.max(0.4,S.zoom*(e.deltaY<0?1.1:0.909))); },{passive:false});
+
+resize(); setN(4); requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
