@@ -118,6 +118,23 @@ In Python geprüft bis 10 000 (alle 1229 Primzahlen, auch p = 23).
 Nicht formalisiert: dass die Welle für *jede* Primzahl stimmt. Das ist ein Satz der
 Klassenkörpertheorie (Hecke, Gewicht-1-Form zur Diskriminante −23) und steht nicht in Mathlib.
 
+## TwinClock 2310 (`lean/TwinClock.lean`, Kern-Lean)
+
+Nach `TwinClock_2310.html` (24.05.2026). X = 2·3·5·7·11 = 2310, Faltachse 1155.
+Alle Zahlen der Uhr nachgerechnet, nichts zu korrigieren.
+
+| Satz | Inhalt | Axiome |
+|---|---|---|
+| `faltung` | p + (X − p) = X für jedes p ≤ X (Winkel(p) + Winkel(X−p) = 360°) | — |
+| `spiegel_teilerfremd` | gcd(X − p, X) = gcd(p, X) für jedes X: der Spiegel eines Zwillingspaars ist immer ein teilerfremdes Platzpaar | propext |
+| `phi_2310`, `phi_210` | φ(2310) = 480, φ(210) = 48 | keine |
+| `zwillinge_2310`, `zwillinge_210` | 70 bzw. 15 Zwillingspaare unter X | keine |
+| `gespiegelt_2310`, `gespiegelt_210` | 32 von 70 bzw. 12 von 15 haben ein Zwillingspaar als Spiegel | keine |
+| `luecke_2310` | Lücke um die Achse: (1151,1153) bis (1229,1231), dazwischen kein Paar | keine |
+| `achse_210` | bei 210 spiegeln sich (101,103) ↔ (107,109) an der Achse | keine |
+| `achse_2310` | bei 2310 bricht das: Spiegel von (1151,1153) ist (1157,1159), 1157 = 13·89 | keine |
+| `kein_eigenspiegel_*` | ein Paar ist nie sein eigener Spiegel: das verlangte p = X/2 − 1 (104, 1154) ist gerade | keine |
+
 ## Python (`python/`)
 
 | Skript | Inhalt |
