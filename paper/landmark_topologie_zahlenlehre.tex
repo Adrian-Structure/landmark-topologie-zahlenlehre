@@ -22,7 +22,7 @@
 \title{Landmark Topologie Zahlenlehre\\[4pt]
 \large Lean-geprüfte Befunde: der Ramanujan-Schnitt der $D_n$-Graphen,\\
 Uhren-Regeln für $x^2=-1$ und $x^3=x+1$, die Zwillingsuhr 2310,\\
-Principia Mathematica \S90/\S91 und die $4\pi$-Drehung}
+Principia Mathematica \S90/\S91, die $4\pi$-Drehung\\ und das Grand Antiprism}
 \author{Roberto Ernesto Adrian}
 \date{31.\ Dezember 2026}
 
@@ -312,6 +312,27 @@ $c=\cos(\theta/2)$, der Schatten ist $\cos\theta=2c^2-1$.
 \caption{Bei $2\pi$ ist der Schatten wieder $1$, das Cockpit $-1$; erst bei $4\pi$ sind beide $1$.}
 \end{figure}
 
+\section{\texorpdfstring{Das Grand Antiprism}{Das Grand Antiprism}}
+Das Grand Antiprism (Conway--Guy) entsteht aus dem 600-Zell, wenn man zwei zueinander senkrechte
+Zehnecke entfernt \cite{vzome}. Wir rechnen exakt in $\mathbb Q(\sqrt5)$: jede Koordinate ist
+$(a+b\sqrt5)/4$ mit $a,b\in\Z$, also $\varphi/2=(1+\sqrt5)/4$ und $1/(2\varphi)=(\sqrt5-1)/4$.
+\begin{satz}[\st{K, \texttt{lean/GrandAntiprism.lean}, ohne Axiome}]
+\begin{enumerate}
+\item Der 600-Zell hat $120$ verschiedene Ecken der Länge $1$ und $720$ Kanten
+  (Skalarprodukt $\varphi/2$) \lean{(ecken\_120, einheit, kanten\_720)}.
+\item $g=\tfrac{\varphi}{2}+\tfrac12 i+\tfrac1{2\varphi}j$ ist eine Ecke mit $g^5=-1$ und
+  $g^{10}=1$ \lean{(g\_ecke, g\_hoch\_5, g\_hoch\_10)}. Sein Skalarteil ist $\cos(\pi/5)=\varphi/2$.
+\item Die Bahnen $\{g^n\}$ und $\{g^nk\}$ sind zwei Zehnecke aus Ecken des 600-Zells, jede Ecke
+  des einen senkrecht zu jeder des anderen \lean{(zehnecke, senkrecht)}.
+\item Ohne diese $20$ Ecken bleiben $100$ Ecken und $500$ Kanten; jede Ecke hat Grad $10$ und
+  hängt an genau zwei entfernten Ecken \lean{(ecken\_100, kanten\_500, grad\_10, an\_zwei)}.
+  Bilanz: $720=500+200+20$ \lean{(bilanz)}.
+\end{enumerate}
+\end{satz}
+\noindent Die Linksmultiplikation mit $g$ dreht beide Zehneckebenen zugleich (Doppelrotation).
+$g^5=-1$ ist die Stelle aus Abschnitt~\ref{sec:4pi}: fünf Schritte führen zum Gegenpunkt, erst
+zehn zurück. Flächen- und Zellenzahl ($720$, $320$) sind zitiert \st{Z}, nicht geprüft.
+
 \section{Numerik zu Birch--Swinnerton-Dyer \st{N}}
 Mit $L(E,1)=2\sum_n\frac{a_n}n e^{-2\pi n/\sqrt N}$ (Wurzelzahl $+1$) bzw.
 $L'(E,1)=2\sum_n\frac{a_n}nE_1(2\pi n/\sqrt N)$ (Wurzelzahl $-1$) ergibt sich
@@ -343,6 +364,7 @@ Wortlaut in \texttt{LICENSE}.
 \bibitem{ihara} Y.~Ihara, \emph{On discrete subgroups of the two by two projective linear group over $\mathfrak p$-adic fields}, J.~Math.\ Soc.\ Japan 18 (1966), 219--235.
 \bibitem{serre} J.-P.~Serre, \emph{Modular forms of weight one and Galois representations}, in: Algebraic Number Fields (Durham 1975), Academic Press 1977, 193--268.
 \bibitem{cheb} N.~Tschebotareff, \emph{Die Bestimmung der Dichtigkeit einer Menge von Primzahlen, welche zu einer gegebenen Substitutionsklasse gehören}, Math.\ Ann.\ 95 (1926), 191--228.
+\bibitem{vzome} S.~Vorthmann, \emph{The Grand Antiprism}, vZome sharing, 24.02.2006.
 \bibitem{pm} A.~N.~Whitehead, B.~Russell, \emph{Principia Mathematica}, Band~1, Cambridge University Press 1910.
 \end{thebibliography}
 

@@ -202,6 +202,16 @@ zum Boden; erst nach 4π wieder zum Himmel. Cockpit = Halbwinkel, Schatten = Dre
 
 Kein `sorry`; Axiome propext, Classical.choice, Quot.sound.
 
+## Grand Antiprism (`lean/GrandAntiprism.lean`, Kern, ohne Axiome)
+
+Exakt in ℚ(√5): jede Koordinate ist (a + b√5)/4. Der 600-Zell hat 120 Ecken der Länge 1 und
+720 Kanten (`ecken_120`, `einheit`, `kanten_720`). g = φ/2 + ½i + 1/(2φ)j ist eine Ecke mit
+g⁵ = −1 und g¹⁰ = 1 (`g_hoch_5`, `g_hoch_10`). Die Bahnen von 1 und k unter g sind zwei
+senkrechte Zehnecke (`zehnecke`, `senkrecht`). Ohne sie bleibt das Grand Antiprism: 100 Ecken,
+500 Kanten, jede Ecke vom Grad 10 und an genau zwei entfernten Ecken (`ecken_100`, `kanten_500`,
+`grad_10`, `an_zwei`); Bilanz 720 = 500 + 200 + 20 (`bilanz`). Nach Vorthmanns vZome-Eintrag
+vom 24.02.2006; Konstruktion eigen, keine vZome-Dateien übernommen.
+
 ## Rekonstruktionsvermutung 01–04 (`rekonstruktionsvermutung/`)
 
 Robertos Skill-Reihe vom 09.–11.10.2026: eine Dimension anschauen, um die nächste abzuleiten,
