@@ -177,6 +177,26 @@ modulo 5 als 3 → 4 → 1 → 1 … läuft (`fuenf_invariante`, Axiom propext).
 Abweichung von PM: R_* ist bei PM auf das Feld C'R beschränkt. Beim Quadrieren ist jede Zahl im
 Feld, darum fällt die Beschränkung hier weg.
 
+## Die 4π-Drehung (`lean-mathlib/Drehung4Pi.lean`, Mathlib)
+
+Ein Flugzeug mit Flügeln bei 1, i, −1: nach 2π ist der Schatten gleich, das Cockpit zeigt
+zum Boden; erst nach 4π wieder zum Himmel. Cockpit = Halbwinkel, Schatten = Drehung.
+
+| Satz | Inhalt |
+|---|---|
+| `schatten_flip` | 2(−c)² − 1 = 2c² − 1 in jedem Ring: der Schatten vergisst das Vorzeichen |
+| `schatten_ist_cos` | 2 cos²(θ/2) − 1 = cos θ |
+| `cockpit_2pi`, `cockpit_4pi` | cos π = −1 (unten), cos 2π = 1 (oben) |
+| `schatten_gleich` | Schatten nach 2π und nach 4π: beide 1 |
+| `fluegel_quadrat`, `wurzel_zweideutig`, `vierteldrehungen` | 1² = 1, i² = −1, (−1)² = 1; i² = (−i)²; i⁴ = 1 |
+| `cockpit_sq`, `flip_2pi` | (e^{iθ/2})² = e^{iθ}; nach 2π: Schatten 1, Cockpit −1 |
+| `dreh_flip` | Quaternionen: q und −q drehen jeden Vektor gleich |
+| `q_2pi`, `q_4pi` | q(θ) = cos(θ/2) + sin(θ/2)·k: q(2π) = −1, q(4π) = 1 |
+| `flugzeug_2pi`, `flugzeug_4pi` | beide drehen jeden Vektor auf sich selbst |
+| `zwei_pi_ungleich_vier_pi` | und doch q(2π) ≠ q(4π) |
+
+Kein `sorry`; Axiome propext, Classical.choice, Quot.sound.
+
 ## Python (`python/`)
 
 | Skript | Inhalt |

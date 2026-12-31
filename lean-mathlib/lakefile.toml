@@ -13,3 +13,6 @@ name = "KubikAllgemein"
 
 [[lean_lib]]
 name = "ChebotarevS3"
+
+[[lean_lib]]
+name = "Drehung4Pi"
