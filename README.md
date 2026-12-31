@@ -123,6 +123,12 @@ der Grenzwertsatz dazwischen nicht:
   Primzahlen mit 0, 1, 2, 3 Lösungen (`zaehlung_2000`).
 - Nicht formalisiert: Chebotarev, dass die Anteile gegen 1/3, 1/2, 1/6 gehen.
 
+**Flip** (`lean/Flip.lean`, Kern, ohne Axiome): für alle Primzahlen 3 ≤ p < 2000, p ≠ 23, gilt
+genau eine Lösung ⇔ −23 ist kein Quadrat mod p (`flip_2000`). In Python geprüft bis 10 000.
+Bei p = 23 ist √(−23) = 0, und genau dort fallen zwei Lösungen zusammen (`bei_23`).
+Das Vorzeichen von √(−23) ist das Vorzeichen der Permutation der drei Lösungen
+(gerade: 0 oder 3 Lösungen, ungerade: 1 Lösung). Der allgemeine Satz ist nicht formalisiert.
+
 **Die Welle** (`lean/Kubik.lean`, Kern-Lean, ohne Axiome): Für jede Primzahl p < 600 ist
 die Anzahl der Lösungen aₚ + 1, mit aₚ dem Koeffizienten von qᵖ in q·∏(1−qⁿ)(1−q²³ⁿ),
 berechnet über Eulers Fünfeckzahlen (`welle_bis_600`, 109 Primzahlen). Dazu die Werte aus
