@@ -5,7 +5,9 @@ Der Ramanujan-Schnitt bei D₅: Unter den Graphen der Wurzelsysteme Dₙ
 Ramanujan-Graphen. Ab D₆ ist es keiner mehr. Für D₅ liegen damit alle
 nichttrivialen Pole der Ihara-Zeta auf Re(s) = ½, für D₆ nicht.
 
-Teil der Adrian-Struktur von Roberto Ernesto Adrian.
+Teil der Adrian-Struktur von Roberto Ernesto Adrian. Das Ramanujan-Fenster
+m² + 1 ≤ 4m ⇔ m ≤ 3 steht bereits in `AdrianDreiLuecken.lean` (02.11.2026);
+der Satz `cut` hier ist dieselbe Aussage in anderer Form.
 
 ## Ergebnis
 
@@ -43,6 +45,19 @@ lean lean/RamanujanD5.lean
 ```
 
 Laufzeit etwa 3 Minuten. Am Ende druckt Lean die verwendeten Axiome.
+
+## Ihara-Polwinkel als Kosinus
+
+Jeder nichttriviale Eigenwert λ gibt Pole u = e^{±iφ}/√q mit cos φ = λ/(2√q).
+Damit ist cos²φ = λ²/(4q) rational, und Ramanujan heißt: jeder Eigenwert hat
+einen reellen Winkel (cos²φ ≤ 1).
+
+| D₅, λ | 6 | 2 | 0 | −2 | −4 |
+|---|---|---|---|---|---|
+| cos²φ | 9/11 | 1/11 | 0 | 1/11 | 4/11 |
+
+Bei D₆ gibt λ = 8 den Wert cos²φ = 16/15 > 1: kein reeller Winkel, der Pol verlässt
+den Kreis |u| = 1/√q. Sätze `D5_cos2_gekuerzt`, `D6_cos2_ueber_eins`.
 
 ## Was nicht in Lean steht
 

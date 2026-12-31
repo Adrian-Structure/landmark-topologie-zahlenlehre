@@ -119,8 +119,21 @@ theorem D5_ihara : ([6, 2, 0, -2, -4] : List Int).all (fun l => l * l < 4 * 11) 
 /-- D₆: λ = 8 gibt reelle Wurzeln (64 > 60), ein Pol liegt neben der Linie. -/
 theorem D6_ihara_off : ¬ ((8 : Int) * 8 < 4 * 15) := by decide
 
+
+/-! ## 8. Ihara-Polwinkel als Kosinus (Robertos Regel: Kosinus statt Grad)
+  Pol u = e^{±iφ}/√q mit cos φ = λ/(2√q), also cos²φ = λ²/(4q) — rational.
+  Ramanujan ⇔ jeder nichttriviale Eigenwert hat einen reellen Winkel ⇔ cos²φ ≤ 1.
+  D₅ (q = 11): cos²φ = 9/11, 1/11, 0, 1/11, 4/11. Gekürzt, kreuzmultipliziert. -/
+
+theorem D5_cos2_gekuerzt :
+    6*6*11 = 9*(4*11) ∧ 2*2*11 = 1*(4*11) ∧ 0*0 = 0*(4*11) ∧ 4*4*11 = 4*(4*11) := by decide
+
+/-- D₆, λ = 8: cos²φ = 64/60 = 16/15 > 1 — kein reeller Winkel, der Pol verlässt den Kreis. -/
+theorem D6_cos2_ueber_eins : 8*8*15 = 16*(4*15) ∧ 15 < 16 := by decide
+
 end Landmark
 
 #print axioms Landmark.D5_annihilated
 #print axioms Landmark.D6_eigen8
 #print axioms Landmark.cut
+#print axioms Landmark.D5_cos2_gekuerzt
