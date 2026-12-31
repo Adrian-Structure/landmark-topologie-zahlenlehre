@@ -135,6 +135,27 @@ Alle Zahlen der Uhr nachgerechnet, nichts zu korrigieren.
 | `achse_2310` | bei 2310 bricht das: Spiegel von (1151,1153) ist (1157,1159), 1157 = 13·89 | keine |
 | `kein_eigenspiegel_*` | ein Paar ist nie sein eigener Spiegel: das verlangte p = X/2 − 1 (104, 1154) ist gerade | keine |
 
+## Principia Mathematica ✱90 und ✱91 (`lean/PM9091.lean`, Kern-Lean)
+
+Whitehead/Russell, Band 1, Abschnitt E „Inductive Relations“. ✱90 (S. 576): Vorfahrenrelation
+R_*. ✱91 (S. 585): Potenzen Pot'R und Nachkommenschaft R_po. Der Unterschied ist ✱91·54:
+R_* = I ∪ R_po. R_* enthält die Identität, R_po nicht.
+
+| Satz | PM | Inhalt | Axiome |
+|---|---|---|---|
+| `erblich` | ✱90·01, ✱90·112 | x R_* y ⇔ y liegt in jeder R-erblichen Klasse, die x enthält | keine |
+| `anc_refl`, `anc_trans` | ✱90·12, ✱90·17 | x R_* x; R_* ∘ R_* ⊆ R_* | keine |
+| `po_iff` | ✱91·52 | R_po = R_* ∘ R | keine |
+| `anc_iff` | ✱91·54 | R_* = I ∪ R_po | keine |
+| `po_iff_pot` | ✱91·05 | R_po ist die Vereinigung aller Potenzen R, R², R³, … | keine |
+
+Beispiel: R = Quadrieren auf der 2310-Uhr. Bahn 3 → 9 → 81 → 1941 → 2181 → 471 → 81.
+`drei_in_90`: 3 R_* 3. `neun_in_91`: 3 R_po 9. `drei_nicht_in_91`: nicht 3 R_po 3, weil die Bahn
+modulo 5 als 3 → 4 → 1 → 1 … läuft (`fuenf_invariante`, Axiom propext). `kreis_81`: 81 R_po 81.
+
+Abweichung von PM: R_* ist bei PM auf das Feld C'R beschränkt. Beim Quadrieren ist jede Zahl im
+Feld, darum fällt die Beschränkung hier weg.
+
 ## Python (`python/`)
 
 | Skript | Inhalt |
