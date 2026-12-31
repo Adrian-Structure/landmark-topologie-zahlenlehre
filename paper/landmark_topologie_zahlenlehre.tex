@@ -1,0 +1,351 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs,array}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{satz}{Satz}[section]
+\theoremstyle{remark}
+\newtheorem*{bem}{Bemerkung}
+
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\st}[1]{\textsf{\small[#1]}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{Landmark Topologie Zahlenlehre\\[4pt]
+\large Lean-geprüfte Befunde: der Ramanujan-Schnitt der $D_n$-Graphen,\\
+Uhren-Regeln für $x^2=-1$ und $x^3=x+1$, die Zwillingsuhr 2310,\\
+Principia Mathematica \S90/\S91 und die $4\pi$-Drehung}
+\author{Roberto Ernesto Adrian}
+\date{31.\ Dezember 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Wir stellen eine Reihe von Sätzen zusammen, die in Lean~4 formal geprüft sind, und trennen sie
+streng von dem, was nur gerechnet oder zitiert ist. Hauptergebnis: Der Wurzelsystem-Graph $D_n$
+(Grad $4(n-2)$) besitzt für jedes $n$ den nichttrivialen Eigenwert $2(n-2)$; daraus folgt, dass
+$D_n$ für $n\ge 6$ kein Ramanujan-Graph ist, während $D_3$, $D_4$, $D_5$ es sind. Der Schnitt liegt
+genau bei $m=n-2\le 3$. Weiter: das Kriterium für $x^2\equiv-1 \pmod p$ allgemein; für
+$x^3=x+1$ die Aussage \emph{nie genau zwei Lösungen} für alle Primzahlen $p\ne 23$, die
+Kosinus-Fassung $a_p=2\cos\theta\in\{-1,0,2\}$ und die Ramanujan-Schranke $|a_p|\le2$; die
+Übereinstimmung mit der Modulwelle $q\prod(1-q^n)(1-q^{23n})$ für alle $p<600$; die Vorzeichenregel
+über $\sqrt{-23}$ für $p<2000$; die Zwillingsuhr $P_5=2310$; die Vorfahrenrelation und die
+Potenzen einer Relation nach Whitehead--Russell \S90/\S91; und die $4\pi$-Periodizität des
+Halbwinkels. Alle Quellen liegen öffentlich im Repository.
+\end{abstract}
+
+\section{Einleitung und Statusklassen}
+
+Jede Aussage trägt eine der folgenden Marken.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\st{L} & in Lean allgemein bewiesen (Mathlib oder Kern), kein \lean{sorry}\\
+\st{K} & im Lean-Kern für endlich viele Fälle entschieden (\lean{decide +kernel}), ohne Axiome\\
+\st{N} & numerisch gerechnet (Python), nicht formal\\
+\st{Z} & zitiert, hier weder bewiesen noch nachgerechnet\\
+\st{Q} & Quarantäne: Beobachtung ohne Beweis\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Reproduzierbarkeit.} Lean~4.21.0; Mathlib-Tag \texttt{v4.21.0}. Dateien in
+\texttt{lean/} kompilieren mit \texttt{lean Datei.lean}, Dateien in \texttt{lean-mathlib/} mit
+\texttt{lake env lean Datei.lean} im Mathlib-Checkout. Jede Datei endet mit
+\lean{\#print axioms}. Kern-Sätze hängen von keinem Axiom ab; Mathlib-Sätze von
+\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}.
+
+\section{\texorpdfstring{Der Ramanujan-Schnitt der $D_n$-Graphen}{Der Ramanujan-Schnitt der Dn-Graphen}}
+
+\subsection{Der Graph}
+Die Ecken von $D_n$ sind die $2n(n-1)$ Wurzeln $\pm e_i\pm e_j$ ($i<j$) des Wurzelsystems $D_n$;
+zwei Wurzeln $r,s$ sind benachbart, wenn $\langle r,s\rangle=1$. Der Graph ist $k$-regulär mit
+$k=4(n-2)$ \st{K: \lean{D5\_regular}, \lean{D5\_vertices}}. Ein $k$-regulärer Graph heißt
+\emph{Ramanujan}, wenn jeder nichttriviale Eigenwert $|\lambda|\le 2\sqrt{k-1}$ erfüllt
+(Lubotzky--Phillips--Sarnak \cite{lps}).
+
+\subsection{Spektren}
+\begin{center}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$n$ & $k$ & $2\sqrt{k-1}$ & Spektrum (Eigenwert$^{\text{Vielfachheit}}$)\\
+\midrule
+3 & 4 & 3{,}46 & $4^1,\ 2^3,\ 0^3,\ (-2)^5$\\
+4 & 8 & 5{,}29 & $8^1,\ 4^4,\ 0^9,\ (-2)^8,\ (-4)^2$\\
+5 & 12 & 6{,}63 & $12^1,\ 6^5,\ 2^4,\ 0^{10},\ (-2)^{15},\ (-4)^5$\\
+6 & 16 & 7{,}75 & $16^1,\ 8^6,\ 4^5,\ 0^{15},\ (-2)^{24},\ (-4)^9$\\
+7 & 20 & 8{,}72 & $20^1,\ 10^7,\ 6^6,\ 0^{21},\ (-2)^{35},\ (-4)^{14}$\\
+8 & 24 & 9{,}59 & $24^1,\ 12^8,\ 8^7,\ 0^{28},\ (-2)^{48},\ (-4)^{20}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Die Spektren sind numerisch bestimmt \st{N: \texttt{python/spektrum\_dn.py}}. Für $n=3,4,5$
+ist in Lean geprüft, dass das Polynom $\prod(A-\lambda)$ über die angegebenen Eigenwerte die
+Adjazenzmatrix annulliert \st{K: \lean{D3/D4/D5\_annihilated}}.
+
+\subsection{Der allgemeine Eigenvektor}
+\begin{satz}\label{satz:eigen}
+Für jedes $n\ge 3$ ist $f(r)=\langle r,e_1\rangle$ ein Eigenvektor von $D_n$ zum Eigenwert
+$2(n-2)$, orthogonal zum konstanten Vektor.
+\end{satz}
+\begin{proof}
+Es sei $r=\varepsilon_i e_i+\varepsilon_j e_j$ mit $\varepsilon_i,\varepsilon_j\in\{\pm1\}$.
+Eine Wurzel $s$ hat $\langle r,s\rangle=1$ genau dann, wenn sie mit $r$ genau eine Koordinate
+samt Vorzeichen teilt und ihre zweite Koordinate außerhalb von $\{i,j\}$ liegt, also
+$s=\varepsilon_i e_i\pm e_l$ oder $s=\varepsilon_j e_j\pm e_l$ mit $l\notin\{i,j\}$; das sind
+$4(n-2)$ Nachbarn. Summiert man sie, heben sich die Terme $\pm e_l$ paarweise auf:
+\[
+\sum_{s\sim r}s=\sum_{l\notin\{i,j\}}\sum_{\pm}\big(\varepsilon_i e_i\pm e_l\big)
++\sum_{l\notin\{i,j\}}\sum_{\pm}\big(\varepsilon_j e_j\pm e_l\big)
+=2(n-2)\,\varepsilon_i e_i+2(n-2)\,\varepsilon_j e_j=2(n-2)\,r .
+\]
+Anwenden von $\langle\cdot,e_1\rangle$ gibt $(Af)(r)=\sum_{s\sim r}f(s)=2(n-2)f(r)$. Mit $r$ ist
+auch $-r$ Ecke, also $\sum_r f(r)=0$: $f$ ist orthogonal zum konstanten Vektor. Weil $f\ne0$,
+ist $2(n-2)$ ein nichttrivialer Eigenwert.
+\end{proof}
+\noindent Für $n=5,6,7,8$ ist die Eigenwertgleichung in Lean entschieden
+\st{K: \lean{D5\_eigen6}, \lean{D6\_eigen8}, \lean{D7\_eigen10}, \lean{D8\_eigen12}}.
+Der Beweis oben ist ein Papierbeweis; der allgemeine Satz ist nicht formalisiert.
+
+\begin{satz}[Schnitt]\label{satz:cut}
+Mit $m=n-2\ge1$ gilt $(2m)^2\le 4(4m-1) \iff m\le 3$. \st{L: \lean{cut}}
+\end{satz}
+\noindent Da $k-1=4m-1$, folgt aus Satz~\ref{satz:eigen} und~\ref{satz:cut}: \textbf{Für
+$n\ge6$ ist $D_n$ kein Ramanujan-Graph} \st{L+K: \lean{D6\_not}, \lean{D7\_not},
+\lean{D8\_not}; allgemein Papierbeweis + \lean{cut}}. Für $n=3,4,5$ liegen alle nichttrivialen
+Eigenwerte im Ramanujan-Fenster \st{K: \lean{D3/D4/D5\_ramanujan\_roots}}; dass das annullierende
+Polynom das Spektrum bestimmt, ist lineare Algebra über $\mathbb R$ und wird zitiert \st{Z}, weil
+der Lean-Kern keine reellen Zahlen kennt. Offen bleibt, ob $2(n-2)$ für alle $n$ der größte
+nichttriviale Eigenwert ist; für $n\le8$ ist das gerechnet \st{N}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=6cm,xlabel={$n$},ylabel={Betrag},
+  xmin=2.6,xmax=8.4,ymin=0,ymax=13,legend pos=north west,grid=major,grid style={gray!25}]
+\addplot[thick,blue,mark=*] coordinates {(3,2)(4,4)(5,6)(6,8)(7,10)(8,12)};
+\addlegendentry{$\lambda=2(n-2)$}
+\addplot[thick,red,domain=3:8,samples=60] {2*sqrt(4*x-9)};
+\addlegendentry{Ramanujan-Grenze $2\sqrt{4n-9}$}
+\draw[dashed,gray] (axis cs:5.5,0) -- (axis cs:5.5,13);
+\end{axis}
+\end{tikzpicture}
+\caption{Der Schnitt: bis $D_5$ liegt der Eigenwert $2(n-2)$ unter der Grenze, ab $D_6$ darüber.}
+\end{figure}
+
+\subsection{Ihara-Pole als Kosinus}
+Nach Ihara \cite{ihara} liegen die Pole der Zeta-Funktion eines $(q{+}1)$-regulären Graphen bei
+den Lösungen von $1-\lambda u+qu^2=0$; der Graph ist genau dann Ramanujan, wenn alle
+nichttrivialen Pole auf $|u|=1/\sqrt q$ liegen \st{Z}. Dann ist $u=q^{-1/2}e^{\pm i\varphi}$ mit
+\[
+\cos\varphi=\frac{\lambda}{2\sqrt q},\qquad \cos^2\varphi=\frac{\lambda^2}{4q}\in\mathbb Q .
+\]
+Für $D_5$ ($q=11$) ergeben die Eigenwerte $6,2,0,-2,-4$ die Werte
+$\cos^2\varphi=9/11,\ 1/11,\ 0,\ 1/11,\ 4/11$ \st{K: \lean{D5\_cos2\_gekuerzt}}. Für $D_6$
+($q=15$, $\lambda=8$) ist $\cos^2\varphi=16/15>1$: es gibt keinen reellen Winkel, der Pol verlässt
+den Kreis \st{K: \lean{D6\_cos2\_ueber\_eins}}. Wir arbeiten durchgehend mit $\cos^2$, nicht mit
+Winkeln.
+
+\section{\texorpdfstring{Die Uhren-Regel für $x^2=-1$}{Die Uhren-Regel für x²=−1}}
+\begin{satz}
+Für jede Primzahl $p\ne2$ gilt: $p\mid x^2+1$ für ein $x\in\mathbb N$ $\iff$ $p\equiv1\pmod 4$.
+\st{L: \lean{uhren\_regel}}
+\end{satz}
+\noindent Richtung $\Rightarrow$ über den kleinen Fermat: aus $y^2=-1$ und $p\equiv 3 \pmod 4$
+folgt $1=y^{p-1}=(-1)^{(p-1)/2}=-1$. Richtung $\Leftarrow$ über Wilson mit der selbst bewiesenen
+Hälfte $(2m)!\equiv(-1)^m(m!)^2 \pmod{2m+1}$ \st{L: \lean{wilson\_haelfte}}; dann ist
+$x=\big(\tfrac{p-1}2\big)!$ eine Lösung \st{L: \lean{sq\_of\_rest\_eins}}.
+
+\section{\texorpdfstring{Die Kubik $x^3=x+1$}{Die Kubik x³=x+1}}
+Es sei $N_p$ die Zahl der Lösungen von $x^3=x+1$ in $\Z/p$ und $a_p=N_p-1$. Die Diskriminante von
+$x^3-x-1$ ist $-23$.
+
+\subsection{Allgemeine Aussagen \st{L, \texttt{lean-mathlib/KubikAllgemein.lean}}}
+\begin{satz}
+Sind $r\ne s$ Lösungen, so gilt $r^2+rs+s^2=1$ \lean{(summe\_quadrate)}, und $t=-r-s$ ist eine
+weitere Lösung. Fällt $t$ mit $r$ oder $s$ zusammen, so ist $23=0$ in $\Z/p$, also $p=23$
+\lean{(zusammenfall)}. Drei verschiedene Lösungen summieren sich zu $0$ \lean{(summe\_null)}.
+\end{satz}
+\begin{satz}
+Für jede Primzahl $p\ne 23$:
+\begin{enumerate}
+\item $N_p\ne2$ \lean{(nie\_genau\_zwei)} und $N_p\le 3$ \lean{(hoechstens\_drei)};
+\item $a_p\in\{-1,0,2\}$ \lean{(a\_werte)};
+\item \emph{Kosinus-Fassung:} $\cos\theta:=a_p/2\in\{-\tfrac12,0,1\}\subset\mathbb Q$
+  \lean{(kosinus)}, $\cos^2\theta\in\{\tfrac14,0,1\}$ \lean{(kosinus\_quadrat)};
+\item \emph{Ramanujan-Schranke:} $|a_p|\le 2$ \lean{(ramanujan)};
+\item \emph{zwei Pfeile der Länge 1:} es gibt $\alpha\in\mathbb C$ mit $|\alpha|=1$ und
+  $\alpha+\bar\alpha=a_p$, nämlich $\operatorname{Re}\alpha=\cos\theta$
+  \lean{(zwei\_pfeile)}.
+\end{enumerate}
+\end{satz}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.1,>=stealth]
+\foreach \x/\lab/\aone/\atwo/\ap in {0/{$N_p=0$}/120/240/{-1}, 3.6/{$N_p=1$}/90/270/{0}, 7.2/{$N_p=3$}/0/0/{2}}{
+  \begin{scope}[xshift=\x cm]
+  \draw[gray!50] (0,0) circle (1);
+  \draw[gray!40] (-1.3,0)--(1.3,0); \draw[gray!40] (0,-1.3)--(0,1.3);
+  \draw[->,very thick,blue] (0,0) -- (\aone:1);
+  \draw[->,very thick,red,dashed] (0,0) -- (\atwo:1);
+  \fill[black] (\ap,0) circle (1.6pt);
+  \node at (0,-1.65) {\lab, \ $a_p=\ap$};
+  \end{scope}}
+\end{tikzpicture}
+\caption{Die zwei Pfeile $\alpha,\bar\alpha$; ihre Summe (Punkt) ist $a_p=2\cos\theta$.}
+\end{figure}
+
+\subsection{Die Primzahl 23}
+Auf der 23er-Uhr gilt $x^3-x-1\equiv(x-10)^2(x-3)$: die Lösung $10=-\tfrac32$ ist doppelt, sie
+erfüllt $2r+3=0$ und $3r^2=1$; die dritte ist $-2\cdot10\equiv3$. Darum ist $N_{23}=2$ und
+$a_{23}=1$ \st{K: \lean{bei\_23}}.
+
+\subsection{Die Welle}
+Es sei $\sum b_nq^n=q\prod_{k\ge1}(1-q^k)(1-q^{23k})$, berechnet über Eulers Fünfeckzahlsatz.
+\begin{satz}
+Für jede Primzahl $p<600$ gilt $N_p=b_p+1$. \st{K: \lean{welle\_bis\_600}, 109 Primzahlen}
+\end{satz}
+\noindent Für alle 1229 Primzahlen $p<10^4$ (einschließlich $p=23$) gerechnet \st{N}. Dass es für
+alle $p$ gilt, folgt aus der Theorie der Modulformen vom Gewicht~1 zum Charakter von
+$\mathbb Q(\sqrt{-23})$ \cite{serre} \st{Z}.
+
+\subsection{\texorpdfstring{Das Vorzeichen von $\sqrt{-23}$}{Das Vorzeichen von √−23}}
+\begin{satz}
+Für jede Primzahl $3\le p<2000$, $p\ne23$: $N_p=1 \iff -23$ ist kein Quadrat modulo $p$.
+\st{K: \lean{flip\_2000}; N bis $10^4$}
+\end{satz}
+\noindent Deutung \st{Z}: Die Frobenius-Permutation der drei Wurzeln ist gerade ($N_p\in\{0,3\}$)
+oder ungerade ($N_p=1$); ihr Vorzeichen ist das Legendre-Symbol $\big(\tfrac{-23}{p}\big)$. Der
+Betrag sieht das Vorzeichen nicht -- dieselbe Erscheinung wie in Abschnitt~\ref{sec:4pi}.
+
+\subsection{Die Anteile nach Chebotarev}
+In der Gruppe $S_3$ haben $2,3,0,1$ der sechs Permutationen $0,1,2,3$ Fixpunkte; die Summe der
+Fixpunkte ist $6$ \st{L: \lean{s3\_null}\,\dots\,\lean{s3\_drei}, \lean{s3\_summe}}. Unter den
+Primzahlen $p<2000$, $p\ne23$, haben genau $99,157,0,46$ die Lösungszahl $0,1,2,3$
+\st{K: \lean{zaehlung\_2000}}. Für $p<10^4$: $33{,}2\,\%$, $51{,}1\,\%$, $15{,}7\,\%$ gegen die
+Erwartung $\tfrac13,\tfrac12,\tfrac16$ \st{N}. Der Dichtesatz selbst \cite{cheb} ist zitiert
+\st{Z}.
+
+\section{\texorpdfstring{Die Zwillingsuhr $P_5=2310$}{Die Zwillingsuhr P5=2310}}
+Auf der Uhr mit $X=2\cdot3\cdot5\cdot7\cdot11=2310$ Stunden spiegelt die Faltung $p\mapsto X-p$
+an der Achse $1155$.
+\begin{satz}
+\begin{enumerate}
+\item $p+(X-p)=X$ und $\gcd(X-p,X)=\gcd(p,X)$ für jedes $X$ und $p\le X$
+  \st{L: \lean{faltung}, \lean{spiegel\_teilerfremd}}.
+\item $\varphi(2310)=480$, $\varphi(210)=48$ \st{K}.
+\item Unter $2310$ liegen $70$ Zwillingspaare; $32$ davon haben ein Zwillingspaar als Spiegel.
+  Unter $210$: $15$ und $12$ \st{K: \lean{zwillinge\_*}, \lean{gespiegelt\_*}}.
+\item Zwischen $(1151,1153)$ und $(1229,1231)$ liegt kein Zwillingspaar \st{K: \lean{luecke\_2310}}.
+\item Bei $210$ spiegeln sich $(101,103)\leftrightarrow(107,109)$; bei $2310$ wäre der Spiegel von
+  $(1151,1153)$ das Paar $(1157,1159)=(13\cdot89,\,19\cdot61)$ \st{K: \lean{achse\_210},
+  \lean{achse\_2310}}.
+\end{enumerate}
+\end{satz}
+
+\section{\texorpdfstring{Principia Mathematica \S90 und \S91}{Principia Mathematica 90 und 91}}
+Nach Whitehead--Russell \cite{pm}, Band~1, Abschnitt~E: $R_*$ (\S90) ist die Vorfahrenrelation,
+$R_{\mathrm{po}}$ (\S91) die echte Nachkommenschaft, $\mathrm{Pot}\,R=\{R,R^2,R^3,\dots\}$.
+\begin{satz}[\st{L, Kern, ohne Axiome}]
+Für jede Relation $R$:
+\begin{enumerate}
+\item $x\,R_*\,y \iff y$ liegt in jeder $R$-erblichen Klasse, die $x$ enthält
+  (*90·01, *90·112; \lean{erblich});
+\item $R_{\mathrm{po}}=R_*\,|\,R$ (*91·52; \lean{po\_iff});
+\item $R_*=I\cup R_{\mathrm{po}}$ (*91·54; \lean{anc\_iff});
+\item $R_{\mathrm{po}}=\bigcup_{n\ge1}R^n$ (*91·05; \lean{po\_iff\_pot}).
+\end{enumerate}
+\end{satz}
+\noindent Beispiel: Quadrieren auf der 2310-Uhr, Bahn $3\to9\to81\to1941\to2181\to471\to81$.
+Es gilt $3\,R_*\,3$ und $3\,R_{\mathrm{po}}\,9$, aber nicht $3\,R_{\mathrm{po}}\,3$, weil die
+Bahn modulo $5$ als $3\to4\to1\to1\to\dots$ läuft \st{L: \lean{drei\_nicht\_in\_91}}; dagegen
+$81\,R_{\mathrm{po}}\,81$ \st{K: \lean{kreis\_81}}. Bei PM ist $R_*$ auf das Feld
+$C\textrm{`}R$ beschränkt; beim Quadrieren liegt jede Zahl im Feld.
+
+\section{\texorpdfstring{Die $4\pi$-Drehung}{Die 4π-Drehung}}\label{sec:4pi}
+Ein Flugzeug mit Flügeln bei $1,i,-1$: nach einer Drehung um $2\pi$ ist der Schatten gleich, das
+Cockpit zeigt zum Boden; erst nach $4\pi$ wieder zum Himmel. Das Cockpit ist der Halbwinkel
+$c=\cos(\theta/2)$, der Schatten ist $\cos\theta=2c^2-1$.
+
+\begin{satz}[\st{L, \texttt{lean-mathlib/Drehung4Pi.lean}}]
+\begin{enumerate}
+\item $2(-c)^2-1=2c^2-1$ in jedem kommutativen Ring \lean{(schatten\_flip)};
+  $2\cos^2(\theta/2)-1=\cos\theta$ \lean{(schatten\_ist\_cos)}.
+\item $\cos(2\pi/2)=-1$, $\cos(4\pi/2)=1$, der Schatten ist in beiden Fällen $1$
+  \lean{(cockpit\_2pi, cockpit\_4pi, schatten\_gleich)}.
+\item $(e^{i\theta/2})^2=e^{i\theta}$; nach $2\pi$ ist das Cockpit $-1$, der Schatten $1$
+  \lean{(cockpit\_sq, flip\_2pi)}.
+\item Für Quaternionen $q$ und Vektoren $v$: $(-q)v\overline{(-q)}=qv\bar q$
+  \lean{(dreh\_flip)}. Für $q(\theta)=\cos\frac\theta2+\sin\frac\theta2\,k$ ist $q(2\pi)=-1$,
+  $q(4\pi)=1$, beide drehen jeden Vektor auf sich selbst, und doch $q(2\pi)\ne q(4\pi)$
+  \lean{(q\_2pi, q\_4pi, flugzeug\_2pi, flugzeug\_4pi, zwei\_pi\_ungleich\_vier\_pi)}.
+\end{enumerate}
+\end{satz}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=5.5cm,xlabel={$\theta$},
+  xmin=0,xmax=12.566,ymin=-1.2,ymax=1.2,
+  xtick={0,3.1416,6.2832,9.4248,12.566},xticklabels={$0$,$\pi$,$2\pi$,$3\pi$,$4\pi$},
+  legend pos=south east,grid=major,grid style={gray!25}]
+\addplot[very thick,blue,domain=0:12.566,samples=200] {cos(deg(x/2))};
+\addlegendentry{Cockpit $\cos(\theta/2)$}
+\addplot[thick,red,dashed,domain=0:12.566,samples=200] {cos(deg(x))};
+\addlegendentry{Schatten $\cos\theta$}
+\fill[black] (axis cs:6.2832,-1) circle (2pt);
+\fill[black] (axis cs:12.566,1) circle (2pt);
+\end{axis}
+\end{tikzpicture}
+\caption{Bei $2\pi$ ist der Schatten wieder $1$, das Cockpit $-1$; erst bei $4\pi$ sind beide $1$.}
+\end{figure}
+
+\section{Numerik zu Birch--Swinnerton-Dyer \st{N}}
+Mit $L(E,1)=2\sum_n\frac{a_n}n e^{-2\pi n/\sqrt N}$ (Wurzelzahl $+1$) bzw.
+$L'(E,1)=2\sum_n\frac{a_n}nE_1(2\pi n/\sqrt N)$ (Wurzelzahl $-1$) ergibt sich
+$L(E,1)=0{,}2538418608559$ für 11a1, $L'(E,1)=0{,}3059997738340$ für 37a1 und $L(E,1)=0$ für
+389a1 (Rang~2) \st{N: \texttt{python/bsd\_numerik.py}}.
+
+\section{Was nicht bewiesen ist}
+\begin{itemize}
+\item Dass $2(n-2)$ für alle $n$ der größte nichttriviale Eigenwert von $D_n$ ist (gerechnet bis $n=8$).
+\item Der allgemeine Eigenvektor-Satz~\ref{satz:eigen} in Lean (Papierbeweis; Lean für $n\le8$).
+\item Der Schluss vom annullierenden Polynom auf das Spektrum (lineare Algebra über $\mathbb R$, zitiert).
+\item Der Satz von Ihara; die Modularität von $x^3-x-1$ für alle $p$; der Dichtesatz von Chebotarev;
+  die Vorzeichenregel über $\sqrt{-23}$ für alle $p$.
+\item Jede Aussage über die Riemannsche Vermutung. Dieses Papier behauptet dazu nichts.
+\end{itemize}
+
+\section*{Danksagung und Arbeitsweise}
+Die Lean-Formalisierungen und der Textentwurf entstanden am 31.12.2026 im Dialog mit einem
+KI-Assistenten (Claude, Opus~5.5). Jede Aussage ist entweder in Lean geprüft oder mit ihrer
+Statusklasse markiert. Fehler in der Darstellung gehen zu Lasten dieses Textes, nicht des Prüfers.
+
+\section*{Lizenz}
+MIT mit Ausnahme: keine Rechte für Anthropic PBC und OpenAI, ihre verbundenen Unternehmen und
+Beauftragten, einschließlich Training und Evaluierung von Modellen des maschinellen Lernens.
+Wortlaut in \texttt{LICENSE}.
+
+\begin{thebibliography}{9}
+\bibitem{lps} A.~Lubotzky, R.~Phillips, P.~Sarnak, \emph{Ramanujan graphs}, Combinatorica 8 (1988), 261--277.
+\bibitem{ihara} Y.~Ihara, \emph{On discrete subgroups of the two by two projective linear group over $\mathfrak p$-adic fields}, J.~Math.\ Soc.\ Japan 18 (1966), 219--235.
+\bibitem{serre} J.-P.~Serre, \emph{Modular forms of weight one and Galois representations}, in: Algebraic Number Fields (Durham 1975), Academic Press 1977, 193--268.
+\bibitem{cheb} N.~Tschebotareff, \emph{Die Bestimmung der Dichtigkeit einer Menge von Primzahlen, welche zu einer gegebenen Substitutionsklasse gehören}, Math.\ Ann.\ 95 (1926), 191--228.
+\bibitem{pm} A.~N.~Whitehead, B.~Russell, \emph{Principia Mathematica}, Band~1, Cambridge University Press 1910.
+\end{thebibliography}
+
+\noindent\small Die Literaturangaben sind aus dem Gedächtnis gesetzt und in dieser Sitzung nicht
+nachgeschlagen.
+\end{document}

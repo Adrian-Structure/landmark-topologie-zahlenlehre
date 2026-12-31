@@ -9,6 +9,11 @@ Teil der Adrian-Struktur von Roberto Ernesto Adrian. Das Ramanujan-Fenster
 m² + 1 ≤ 4m ⇔ m ≤ 3 steht bereits in `AdrianDreiLuecken.lean` (02.11.2026);
 der Satz `cut` hier ist dieselbe Aussage in anderer Form.
 
+## Paper
+
+`paper/landmark_topologie_zahlenlehre.pdf` (LaTeX-Quelle daneben, Abbildungen als TikZ-Vektorgrafik):
+alle Befunde dieses Repos mit Statusklasse L/K/N/Z/Q.
+
 ## Ergebnis
 
 | n | Ecken | Grad k | größter nichttrivialer Eigenwert | 2√(k−1) | Ramanujan |
