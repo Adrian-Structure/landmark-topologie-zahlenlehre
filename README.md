@@ -115,7 +115,13 @@ Kein `sorry`; Axiome: propext, Classical.choice, Quot.sound.
 `kosinus_quadrat`: cos²θ ∈ {1/4, 0, 1}; `ramanujan`: |aₚ| ≤ 2;
 `zwei_pfeile`: es gibt α ∈ ℂ mit |α| = 1 und α + ᾱ = aₚ (Re α = cos θ). Alles für p ≠ 23,
 kein Winkel, kein `sorry`. Die Anteile 1/3, 1/2, 1/6 für 0, 1, 3 Lösungen (Chebotarev, S₃)
-sind nur gezählt (p < 10 000: 33,2 %, 51,1 %, 15,7 %), nicht formalisiert.
+sind gezählt (p < 10 000: 33,2 %, 51,1 %, 15,7 %). In Lean liegen beide Seiten,
+der Grenzwertsatz dazwischen nicht:
+- Gruppe (`lean-mathlib/ChebotarevS3.lean`): in S₃ haben 2, 3, 0, 1 der 6 Permutationen
+  0, 1, 2, 3 Fixpunkte (`s3_null` … `s3_drei`), Summe 6 (`s3_summe`), also Mittel 1.
+- Zählung (`lean/Chebotarev.lean`, Kern, ohne Axiome): für p < 2000, p ≠ 23, genau 99, 157, 0, 46
+  Primzahlen mit 0, 1, 2, 3 Lösungen (`zaehlung_2000`).
+- Nicht formalisiert: Chebotarev, dass die Anteile gegen 1/3, 1/2, 1/6 gehen.
 
 **Die Welle** (`lean/Kubik.lean`, Kern-Lean, ohne Axiome): Für jede Primzahl p < 600 ist
 die Anzahl der Lösungen aₚ + 1, mit aₚ dem Koeffizienten von qᵖ in q·∏(1−qⁿ)(1−q²³ⁿ),

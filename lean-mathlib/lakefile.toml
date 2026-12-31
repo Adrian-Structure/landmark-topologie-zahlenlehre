@@ -10,3 +10,6 @@ name = "UhrenRegel"
 
 [[lean_lib]]
 name = "KubikAllgemein"
+
+[[lean_lib]]
+name = "ChebotarevS3"
