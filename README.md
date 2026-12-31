@@ -225,6 +225,12 @@ Teil 05 ist nicht auffindbar.
 
 ## Weitere Dateien
 
+- `bilder/` — fünf Übersichtstafeln der Adrian-Struktur von Roberto Adrian: „Du schaust auf die Projektion“,
+  „Der nächste Schritt“, „Erinnerungsbild“, „Der 133-Zell (D₅)“, „Von der Zahl als Drehung zur Projektion“.
+  Rastergrafiken, so wie geliefert. Die Zahlen auf den Tafeln sind dort nicht alle geprüft; geprüft ist,
+  was in `lean/` und im Paper steht (z. B. D₅: 40/240/400, 6 < 2√11). Hinweis aus Skill 03: „133“ ist die
+  Bowers-Listennummer des kantellierten 5-Zells (srip); die Lesart „133-Zell = D₅“ ist dort nicht bestätigt.
+
 - `interaktiv/Dn_Viewer.html` — die Dₙ-Familie D₃–D₈ im Browser: Drehung in n Dimensionen, drei
   Lampen R, I, J mit 4D→3D-Schatten, Spektrum per Jacobi-Verfahren. Im Headless-Browser geprüft:
   Ecken, Kanten, Dreiecke, Spektrum und Ramanujan-Urteil stimmen für alle sechs n mit
