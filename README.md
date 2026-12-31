@@ -1,1 +1,88 @@
-# landmark-topologie-zahlenlehre
+# Landmark Topologie Zahlenlehre
+
+Der Ramanujan-Schnitt bei D₅: Unter den Graphen der Wurzelsysteme Dₙ
+(Ecken ±eᵢ±eⱼ, Kante genau dann, wenn ⟨r,s⟩ = 1) sind genau D₃, D₄ und D₅
+Ramanujan-Graphen. Ab D₆ ist es keiner mehr. Für D₅ liegen damit alle
+nichttrivialen Pole der Ihara-Zeta auf Re(s) = ½, für D₆ nicht.
+
+Teil der Adrian-Struktur von Roberto Ernesto Adrian.
+
+## Ergebnis
+
+| n | Ecken | Grad k | größter nichttrivialer Eigenwert | 2√(k−1) | Ramanujan |
+|---|---|---|---|---|---|
+| 3 | 12 | 4 | 2 | 3,464 | ja |
+| 4 | 24 | 8 | 4 | 5,292 | ja |
+| 5 | 40 | 12 | 6 | 6,633 | ja |
+| 6 | 60 | 16 | 8 | 7,746 | nein |
+| 7 | 84 | 20 | 10 | 8,718 | nein |
+| 8 | 112 | 24 | 12 | 9,592 | nein |
+
+Spektrum von D₅: 12 (1×), 6 (5×), 2 (4×), 0 (10×), −2 (15×), −4 (5×).
+
+## Was in Lean bewiesen ist (`lean/RamanujanD5.lean`)
+
+Reines Lean 4 (Version 4.21.0), ohne Mathlib, ohne `native_decide`, ohne `sorry`,
+ohne eigenes `axiom`. Die Rechnungen laufen mit `decide +kernel` im Lean-Kern.
+
+| Satz | Inhalt | Axiome |
+|---|---|---|
+| `D5_vertices`, `D5_regular` | D₅ hat 40 Ecken und ist 12-regulär | keine |
+| `D5_annihilated` | (A−12)(A−6)(A−2)·A·(A+2)(A+4) = 0, exakt in ℤ, alle 40 Spalten | keine |
+| `D5_eigen6` | 6 ist nichttrivialer Eigenwert (expliziter Eigenvektor ⟂ 𝟙) | keine |
+| `D5_ramanujan_roots` | jede nichttriviale Nullstelle λ erfüllt λ² ≤ 44 | keine |
+| `D3_*`, `D4_*` | dasselbe für D₃ und D₄ | keine |
+| `D6_eigen8`, `D7_eigen10`, `D8_eigen12` | nichttrivialer Eigenwert 2(n−2) mit (2(n−2))² > 4(k−1): kein Ramanujan-Graph | keine |
+| `cut` | (2m)² ≤ 4(4m−1) ⇔ m ≤ 3 für alle m ≥ 1, also Schnitt bei n = 5 | propext, Classical.choice, Quot.sound |
+| `D5_ihara`, `D6_ihara_off` | λ² < 4q für D₅ (Pole auf \|u\| = 1/√q), für D₆ verletzt | keine |
+
+Prüfen:
+
+```
+lean lean/RamanujanD5.lean
+```
+
+Laufzeit etwa 3 Minuten. Am Ende druckt Lean die verwendeten Axiome.
+
+## Was nicht in Lean steht
+
+1. **Brücke „p(A) = 0 ⇒ jeder Eigenwert ist Nullstelle von p".** Standard-Lineare-Algebra
+   über ℝ. Ohne Mathlib gibt es in Lean keine reellen Zahlen, deshalb hier zitiert
+   statt formalisiert. Die Richtung „kein Ramanujan-Graph" (D₆ bis D₈) braucht diese
+   Brücke nicht: Dort ist der Eigenvektor explizit angegeben und geprüft.
+2. **Ihara-Satz** (Ihara 1966, Hashimoto, Sunada): Für einen (q+1)-regulären Graphen
+   ist der Graph Ramanujan genau dann, wenn alle nichttrivialen Pole der Ihara-Zeta
+   auf |u| = 1/√q liegen. Zitiert. In Lean steht nur die Bedingung λ² < 4q.
+3. **Der Schnitt für alle n.** Die untere Schranke gilt für jedes n (Beweis unten).
+   Dass 2(n−2) auch der *größte* nichttriviale Eigenwert ist, ist für n = 3 bis 8
+   gerechnet, nicht allgemein bewiesen. Für den Schnitt reicht die untere Schranke:
+   Ab n = 6 ist schon 2(n−2) > 2√(4n−9).
+
+## Beweis: 2(n−2) ist für jedes n ein nichttrivialer Eigenwert
+
+Setze f(r) = ⟨r, e₁⟩. Für eine Wurzel r = ±e_a ± e_b sind die Nachbarn s mit
+⟨r,s⟩ = 1 genau die 4(n−2) Wurzeln, die eine der beiden Komponenten von r mit gleichem
+Vorzeichen teilen und eine dritte Koordinate j ∉ {a,b} haben. Ihre Summe ist 2(n−2)·r,
+weil sich die ±e_j-Anteile aufheben. Also
+
+    (A f)(r) = Σ_{s~r} ⟨s, e₁⟩ = ⟨2(n−2)·r, e₁⟩ = 2(n−2)·f(r).
+
+f ist nicht null, und Σ_r f(r) = 0, weil mit r auch −r Wurzel ist. Damit ist 2(n−2)
+ein nichttrivialer Eigenwert mit Vielfachheit mindestens n (f(r) = ⟨r, eᵢ⟩ für jedes i).
+Ramanujan verlangt (2(n−2))² ≤ 4(4(n−2) − 1). Das gilt genau für n ≤ 5 (Satz `cut`).
+
+## Python (`python/`)
+
+| Skript | Inhalt |
+|---|---|
+| `spektrum_dn.py` | Spektren D₃ bis D₈, Ramanujan-Test, volles Spektrum D₅ |
+| `ihara_pole.py` | Pole der Ihara-Zeta für D₅ und D₆, Re(s) |
+| `bsd_numerik.py` | schwache BSD numerisch: 11a1 (Rang 0), 37a1 (Rang 1), 389a1 (Rang 2) |
+
+Abhängigkeiten: `numpy`, `mpmath`. Die BSD-Rechnung ist Numerik, kein Beweis.
+Ergebnis: L(11a1,1) = 0,2538418608559, L′(37a1,1) = 0,3059997738341, L(389a1,1) = 0,
+in Übereinstimmung mit der Literatur.
+
+## Lizenz
+
+Siehe `LICENSE`.
