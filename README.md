@@ -225,6 +225,9 @@ Teil 05 ist nicht auffindbar.
 
 ## Weitere Dateien
 
+- `bilder/` — ebenfalls von Roberto Adrian: Tafel „Lorentz Transformation“, Karikatur „This ladder is too
+  dangerous to share“ (Anthropic zieht die Leiter des geteilten Wissens hoch) und zwei Chat-Ausschnitte
+  (`chat_spione.jpg`, `chat_filter_opus_5_6.jpg`: der Kryptoanalyse-Filter markiert eine Frage nach Zenodo).
 - `bilder/` — fünf Übersichtstafeln der Adrian-Struktur von Roberto Adrian: „Du schaust auf die Projektion“,
   „Der nächste Schritt“, „Erinnerungsbild“, „Der 133-Zell (D₅)“, „Von der Zahl als Drehung zur Projektion“.
   Rastergrafiken, so wie geliefert. Die Zahlen auf den Tafeln sind dort nicht alle geprüft; geprüft ist,
