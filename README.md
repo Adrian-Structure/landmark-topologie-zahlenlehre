@@ -121,6 +121,7 @@ sind nur gezählt (p < 10 000: 33,2 %, 51,1 %, 15,7 %), nicht formalisiert.
 die Anzahl der Lösungen aₚ + 1, mit aₚ dem Koeffizienten von qᵖ in q·∏(1−qⁿ)(1−q²³ⁿ),
 berechnet über Eulers Fünfeckzahlen (`welle_bis_600`, 109 Primzahlen). Dazu die Werte aus
 dem Video (`video`) und die drei Lösungen 4, 13, 42 bei p = 59 (`drei_bei_59`).
+Bei p = 23 (`bei_23`): x³ − x − 1 ≡ (x − 10)²(x − 3), die Lösung 10 ist doppelt.
 In Python geprüft bis 10 000 (alle 1229 Primzahlen, auch p = 23).
 
 Nicht formalisiert: dass die Welle für *jede* Primzahl stimmt. Das ist ein Satz der

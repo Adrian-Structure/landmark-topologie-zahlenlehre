@@ -41,6 +41,16 @@ theorem welle_bis_600 :
     (List.range 600).all (fun p => !istPrim p || ((loesungen p : Int) == welle 21 600 p + 1)) = true := by
   decide +kernel
 
+/-- Bei p = 23 fallen zwei Lösungen zusammen: x³ − x − 1 ≡ (x − 10)²(x − 3) mod 23.
+    Ausmultipliziert: x³ − 23x² + 160x − 300, und 23 ≡ 0, 160 ≡ −1, −300 ≡ −1.
+    Die doppelte Lösung 10 = −3/2 erfüllt 2r + 3 = 0 und 3r² = 1; die dritte ist −2·10 ≡ 3. -/
+theorem bei_23 :
+    (List.range 23).filter (fun x => (x * x * x) % 23 == (x + 1) % 23) = [3, 10] ∧
+    23 % 23 = 0 ∧ (160 + 1) % 23 = 0 ∧ (300 - 1) % 23 = 0 ∧
+    (2 * 10 + 3) % 23 = 0 ∧ (3 * 10 * 10) % 23 = 1 ∧ (10 + 10 + 3) % 23 = 0 := by
+  decide +kernel
+
 end Kubik
 
 #print axioms Kubik.welle_bis_600
+#print axioms Kubik.bei_23
