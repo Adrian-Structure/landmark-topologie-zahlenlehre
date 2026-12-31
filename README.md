@@ -101,6 +101,23 @@ Gegenprobe mit dem fertigen Mathlib-Satz `ZMod.exists_sq_eq_neg_one_iff` (andere
 Kein `sorry`; Axiome: propext, Classical.choice, Quot.sound.
 Geprüft mit `lake env lean UhrenRegel.lean` in einem Mathlib-Checkout v4.21.0.
 
+## x³ = x + 1 auf der Uhr
+
+**Allgemein** (`lean-mathlib/KubikAllgemein.lean`, Mathlib v4.21.0): Für jede Primzahl p ≠ 23
+hat x³ = x + 1 in ℤ/p nie genau zwei Lösungen (Satz `nie_genau_zwei`). Sind r ≠ s Lösungen,
+so ist t = −r − s die dritte (`dritte_loesung`); t fällt nur mit r oder s zusammen, wenn
+23 = 0 in ℤ/p, also p = 23 (`zusammenfall`). 23 ist der Betrag der Diskriminante −23.
+Kein `sorry`; Axiome: propext, Classical.choice, Quot.sound.
+
+**Die Welle** (`lean/Kubik.lean`, Kern-Lean, ohne Axiome): Für jede Primzahl p < 600 ist
+die Anzahl der Lösungen aₚ + 1, mit aₚ dem Koeffizienten von qᵖ in q·∏(1−qⁿ)(1−q²³ⁿ),
+berechnet über Eulers Fünfeckzahlen (`welle_bis_600`, 109 Primzahlen). Dazu die Werte aus
+dem Video (`video`) und die drei Lösungen 4, 13, 42 bei p = 59 (`drei_bei_59`).
+In Python geprüft bis 10 000 (alle 1229 Primzahlen, auch p = 23).
+
+Nicht formalisiert: dass die Welle für *jede* Primzahl stimmt. Das ist ein Satz der
+Klassenkörpertheorie (Hecke, Gewicht-1-Form zur Diskriminante −23) und steht nicht in Mathlib.
+
 ## Python (`python/`)
 
 | Skript | Inhalt |
