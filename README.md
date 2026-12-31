@@ -86,6 +86,21 @@ f ist nicht null, und Σ_r f(r) = 0, weil mit r auch −r Wurzel ist. Damit ist 
 ein nichttrivialer Eigenwert mit Vielfachheit mindestens n (f(r) = ⟨r, eᵢ⟩ für jedes i).
 Ramanujan verlangt (2(n−2))² ≤ 4(4(n−2) − 1). Das gilt genau für n ≤ 5 (Satz `cut`).
 
+## Die Uhren-Regel, allgemein (`lean-mathlib/UhrenRegel.lean`)
+
+Für jede ungerade Primzahl p:  (∃ x, p ∣ x² + 1)  ⇔  p % 4 = 1.
+Auf der Uhr mit p Positionen landet ein Quadrat genau dann einen Schritt vor null,
+wenn p beim Gruppieren in Vierer den Rest 1 lässt.
+
+Eigener Beweis mit Mathlib v4.21.0, aus zwei Bausteinen:
+- ⇒ mit Fermat: Ist y² = −1 und p ≡ 3 (mod 4), dann ist y^(p−1) = (−1)^(ungerade) = −1 ≠ 1.
+- ⇐ mit Wilson: (p−1)! = (−1)^m·(m!)² für p = 2m+1 (Satz `wilson_haelfte`); bei p ≡ 1 (mod 4)
+  ist m gerade, also (m!)² = (p−1)! = −1. Die Wurzel aus −1 ist ((p−1)/2)!.
+
+Gegenprobe mit dem fertigen Mathlib-Satz `ZMod.exists_sq_eq_neg_one_iff` (anderer Beweisweg).
+Kein `sorry`; Axiome: propext, Classical.choice, Quot.sound.
+Geprüft mit `lake env lean UhrenRegel.lean` in einem Mathlib-Checkout v4.21.0.
+
 ## Python (`python/`)
 
 | Skript | Inhalt |
