@@ -109,6 +109,14 @@ so ist t = −r − s die dritte (`dritte_loesung`); t fällt nur mit r oder s z
 23 = 0 in ℤ/p, also p = 23 (`zusammenfall`). 23 ist der Betrag der Diskriminante −23.
 Kein `sorry`; Axiome: propext, Classical.choice, Quot.sound.
 
+**Kosinus-Fassung** (dieselbe Datei): zwei Pfeile der Länge 1, aₚ = Anzahl − 1 = 2 cos θ.
+`hoechstens_drei` (drei verschiedene Lösungen summieren sich zu 0, `summe_null`),
+`a_werte`: aₚ ∈ {−1, 0, 2}; `kosinus`: cos θ = aₚ/2 ∈ {−1/2, 0, 1} in ℚ;
+`kosinus_quadrat`: cos²θ ∈ {1/4, 0, 1}; `ramanujan`: |aₚ| ≤ 2;
+`zwei_pfeile`: es gibt α ∈ ℂ mit |α| = 1 und α + ᾱ = aₚ (Re α = cos θ). Alles für p ≠ 23,
+kein Winkel, kein `sorry`. Die Anteile 1/3, 1/2, 1/6 für 0, 1, 3 Lösungen (Chebotarev, S₃)
+sind nur gezählt (p < 10 000: 33,2 %, 51,1 %, 15,7 %), nicht formalisiert.
+
 **Die Welle** (`lean/Kubik.lean`, Kern-Lean, ohne Axiome): Für jede Primzahl p < 600 ist
 die Anzahl der Lösungen aₚ + 1, mit aₚ dem Koeffizienten von qᵖ in q·∏(1−qⁿ)(1−q²³ⁿ),
 berechnet über Eulers Fünfeckzahlen (`welle_bis_600`, 109 Primzahlen). Dazu die Werte aus
